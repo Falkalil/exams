@@ -52,7 +52,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .top h1{font-size:19px;margin:0;font-weight:800;flex:1;line-height:1.2}
 .ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;flex:none}
 .ib svg{width:22px;height:22px}
-.view{display:none;padding:14px 0 110px}.view.on{display:block}
+.view{display:none;padding:14px 0 24px}#v-dist,#v-obs,#v-tab,#v-rec{padding-bottom:20px}
+.ft{text-align:center;color:var(--mut);font-size:14px;padding:8px 0 110px;display:flex;flex-direction:column;align-items:center;gap:8px}.ft b{color:var(--ink)}
+.ft a{display:inline-flex;align-items:center;gap:6px;background:#229ED9;color:#fff;text-decoration:none;border-radius:99px;padding:8px 14px 8px 16px;font-weight:700;min-height:44px}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
 h2{font-size:18px;margin:0 0 4px;line-height:1.3;display:flex;align-items:center;gap:8px}
 h2 .n{width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
@@ -87,6 +89,7 @@ textarea{min-height:130px;line-height:1.7;resize:vertical}
 .sw{width:50px;height:30px;border-radius:99px;border:0;background:var(--ln);position:relative;flex:none}
 .sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
 .sw.on{background:var(--ac)}.sw.on::after{right:23px}
+.hpk{display:flex;gap:4px}.hpk select{padding:8px 4px;flex:1 1 auto}.hpk select:nth-child(2){flex:2 1 auto}
 .sigbox{height:90px;border:1px dashed var(--ln);border-radius:12px;background:#fff;display:grid;place-items:center;margin:8px 0;overflow:hidden}.sigbox img{max-height:80px;max-width:90%}
 </style>
 
@@ -182,6 +185,7 @@ textarea{min-height:130px;line-height:1.7;resize:vertical}
 .sr.ab .seat{background:var(--redb);color:var(--red)}
 .pl.h{background:var(--g2);color:var(--g)}.pl.a{background:var(--redb);color:var(--red)}.pl.l{background:var(--ambb);color:var(--amb)}
 .rec{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--ln)}.rec:last-child{border:0}
+.rcg>div:nth-child(2){grid-column:span 2}@media(max-width:560px){.rcg>div:nth-child(2){grid-column:1/-1}}
 .rec .dt{flex:none;width:56px;text-align:center;border-radius:12px;background:var(--g2);color:var(--g);padding:6px 0;line-height:1.15}.rec .dt b{display:block;font-size:20px}.rec .dt span{font-size:11px}
 .rec .inf{flex:1}.rec .inf small{color:var(--mut);font-size:13px;display:block}
 .rank{display:flex;align-items:center;gap:8px;padding:6px 0}.rank .nm{flex:0 0 42%}.rank .tr{flex:1;height:20px;background:var(--bg);border-radius:6px;overflow:hidden}.rank .tr i{display:block;height:100%;background:var(--red)}.rank .n{width:2em;font-weight:800;color:var(--red);text-align:left}
@@ -190,6 +194,7 @@ textarea{min-height:130px;line-height:1.7;resize:vertical}
   <div class="dock"><div class="wrap"><button class="btn p w" data-act="recSave">حفظ الرصد</button></div></div></section>
 <section class="view" id="v-log"><div id="lBody"></div></section>
 <section class="view" id="v-set"><div id="sBody"></div></section>
+<footer class="ft"><div>تصميم <b>أ. فهد الشيخي</b></div><a href="https://t.me/falkalil85" target="_blank" rel="noopener" aria-label="قناة التليجرام"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9.8 15.3l-.4 5.4c.6 0 .8-.3 1.1-.5l2.7-2.6 5.6 4.1c1 .6 1.8.3 2-1l3.6-17c.4-1.5-.6-2.1-1.6-1.7L1.5 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.2 5.5c.6-.4 1.1-.2.7.2"/></svg><span dir="ltr">@falkalil85</span></a></footer>
 </main>
 
 <style>
@@ -213,6 +218,16 @@ const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const uid=()=>Math.random().toString(36).slice(2,9);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1900)};
 const hj=s=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(s+'T12:00'))}catch{return s}};
+const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const HF=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric',month:'numeric',day:'numeric'})}catch{return null}})();
+const hp=s=>{const d=typeof s==='string'?new Date(s+'T12:00'):s;const o={};HF.formatToParts(d).forEach(x=>{if(x.type!=='literal')o[x.type]=parseInt(x.value)});return{y:o.year,m:o.month,d:o.day}};
+function h2g(y,m,d){let t=new Date(Date.UTC(622,6,16,12)+((y-1)*354.367+(m-1)*29.5306+(d-1))*864e5);
+ for(let i=0;i<8;i++){const q=hp(t),diff=(y-q.y)*354.367+(m-q.m)*29.5306+(d-q.d);if(Math.abs(diff)<.5)break;t=new Date(t.getTime()+Math.round(diff)*864e5)}
+ let q=hp(t);let g=0;while((q.y!==y||q.m!==m||q.d!==d)&&g++<4){const back=q.y>y||(q.y===y&&(q.m>m||(q.m===m&&q.d>d)));if(back&&q.d===1&&q.m!==m){t=new Date(t.getTime()-864e5);break}t=new Date(t.getTime()+(back?-1:1)*864e5);q=hp(t)}
+ return ymd(t)}
+const hpick=(key,val)=>{const v=hp(val||ymd(new Date())),Y=v.y;return `<span class="hpk" data-hk="${key}"><select aria-label="اليوم">${Array.from({length:30},(_,i)=>`<option ${i+1===v.d?'selected':''}>${i+1}</option>`).join('')}</select><select aria-label="الشهر">${HM.map((m,i)=>`<option value="${i+1}" ${i+1===v.m?'selected':''}>${m}</option>`).join('')}</select><select aria-label="السنة">${[Y-1,Y,Y+1].map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('')}</select></span>`};
+const HK={};document.addEventListener('change',e=>{const w=e.target.closest('.hpk');if(!w)return;const [d,m,y]=[...w.querySelectorAll('select')].map(x=>+x.value);const g=h2g(y,m,d);HK[w.dataset.hk]?.(g)});
+const hjl=s=>{const v=hp(s);return `${v.d} ${HM[v.m-1]} ${v.y}هـ`};
 const wd=s=>new Date(s+'T12:00').toLocaleDateString('ar-SA',{weekday:'long'});
 const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة','الثالثة عشرة','الرابعة عشرة','الخامسة عشرة','السادسة عشرة','السابعة عشرة','الثامنة عشرة','التاسعة عشرة','العشرون'];
 const cname=i=>'اللجنة '+(ORD[i]||i+1);
@@ -269,10 +284,12 @@ function distribute(){
   l.forEach((s,i)=>s.seat=(+g.seat0||1)+i);g.students=l});
  const k=Math.max(1,Math.min(tot,d.mode==='count'?d.n:Math.ceil(tot/Math.max(1,d.cap))));
  let parts;
- if(d.mix==='mixed'){parts=Array.from({length:k},()=>[]);let off=0;D.grades.forEach(g=>{const ch=chunks(g.students.map(s=>s.id),k);ch.forEach((c,i)=>parts[(i+off)%k].push(...c));off+=g.students.length%k})}
+ let places=null;
+ if(d.mix==='cls'){const by={};D.grades.forEach(g=>g.students.forEach(s=>{const key=g.name+'|'+(s.cls||'');(by[key]||=[]).push(s.id)}));const gix=Object.fromEntries(D.grades.map((g,i)=>[g.name,i])),ks=Object.keys(by).sort((a,b)=>{const [ga,ca]=a.split('|'),[gb,cb]=b.split('|');return gix[ga]-gix[gb]||arc(ca,cb)});parts=ks.map(k=>by[k]);places=ks.map(k=>{const [gn,c]=k.split('|');return c?'فصل '+c:gn})}
+ else if(d.mix==='mixed'){parts=Array.from({length:k},()=>[]);let off=0;D.grades.forEach(g=>{const ch=chunks(g.students.map(s=>s.id),k);ch.forEach((c,i)=>parts[(i+off)%k].push(...c));off+=g.students.length%k})}
  else parts=chunks(D.grades.flatMap(g=>g.students.map(s=>s.id)),k);
  const m=SM(),old=D.coms;
- D.coms=parts.map((p,i)=>{const o=old[i]||{};const L=layoutCells(p,m,d.cols,d.rows,o.door||d.door,o.empty??d.empty,d.lay);return{id:o.id||uid(),place:o.place||'',door:o.door||d.door,empty:o.empty??d.empty,...L}});
+ D.coms=parts.map((p,i)=>{const o=old[i]||{};const L=layoutCells(p,m,d.cols,d.rows,o.door||d.door,o.empty??d.empty,d.lay);return{id:o.id||uid(),place:places?places[i]:(o.place||''),door:o.door||d.door,empty:o.empty??d.empty,...L}});
  D.sample=false;save();
 }
 function relayout(c){const m=SM();const L=layoutCells(c.cells.filter(Boolean),m,c.cols,c.rows,c.door,c.empty,D.dist.lay);Object.assign(c,L)}
@@ -343,9 +360,9 @@ function rDist(){
   h=`<div class="card"><h2><span class="n">3</span>اللجان والسعة</h2><p class="sub">عدد اللجان وعدد ${w.sts} في كل لجنة</p>
   ${seg('dist.mode',[['count','عدد محدد من اللجان'],['cap','سعة اللجنة']])}
   <div class="step" style="margin-top:8px"><b>${d.mode==='count'?'عدد اللجان':'أقصى عدد في اللجنة'}</b>${stepper(d.mode==='count'?'dist.n':'dist.cap',1,200)}</div>
-  <p class="note">${tot} ${w.st2} على ${k} لجنة ← نحو ${k?Math.ceil(tot/k):0} في كل لجنة</p></div>`}
+  <p class="note">${d.mix==='cls'?`طريقة «فصل في كل لجنة» مختارة: عدد اللجان = عدد الفصول (${new Set(D.grades.flatMap(g=>g.students.map(s=>g.name+'|'+s.cls))).size})`:`${tot} ${w.st2} على ${k} لجنة ← نحو ${k?Math.ceil(tot/k):0} في كل لجنة`}</p></div>`}
  if(dTab===3)h=`<div class="card"><h2><span class="n">4</span>طريقة التوزيع</h2><p class="sub">المزج بين الصفوف وترتيب الأسماء</p><label>طريقة المزج</label>
-  ${optR('dist.mix','mixed','مختلط بين الصفوف','في كل لجنة '+w.sts+' من كل صف، فلا يجلس '+w.st+' بجوار زميل صفه')}${optR('dist.mix','seq','متتالٍ صفًا بعد صف','اللجان الأولى للصف الأول، ثم الذي يليه، وتملأ اللجنة قبل الانتقال')}
+  ${optR('dist.mix','mixed','مختلط بين الصفوف','في كل لجنة '+w.sts+' من كل صف، فلا يجلس '+w.st+' بجوار زميل صفه')}${optR('dist.mix','cls','فصل في كل لجنة','كل فصل دراسي لجنة مستقلة باسمه ومقره، ويُتجاهل عدد اللجان')}${optR('dist.mix','seq','متتالٍ صفًا بعد صف','اللجان الأولى للصف الأول، ثم الذي يليه، وتملأ اللجنة قبل الانتقال')}
   <label style="margin-top:6px">ترتيب ${w.sts}</label>${seg('dist.order',[['rand','عشوائي'],['abc','أبجدي'],['cls','حسب الفصل']])}</div>
   <div class="card"><h2>مقاس القاعات</h2><p class="sub">يمكن تعديل كل لجنة لاحقًا من «الكروكي»</p>
   ${optR('dist.lay','col','كل عمود لصف','العمود كله لصف واحد، والعمود المجاور لصف آخر')}${optR('dist.lay','mix','مختلط بين الصفوف','حول '+w.st+' من صفوف أخرى يمينًا ويسارًا وأمامًا وخلفًا ما أمكن')}
@@ -446,7 +463,7 @@ function prints(){
 function obsDays(){return D.tab.days.filter(d=>d.on)}
 function rObs(){
  const w=W(),days=obsDays(),o=D.obs,k=D.coms.length;
- let h=`<div class="card"><h2><span class="n">1</span>${w.ts} المتاحون للملاحظة</h2><p class="sub">اسم في كل سطر (${D.teachers.length})</p><textarea id="tch">${esc(D.teachers.join('\n'))}</textarea></div>
+ let h=`<div class="card"><h2><span class="n">1</span>${w.ts} المتاحون للملاحظة</h2><p class="sub">اسم في كل سطر (${D.teachers.length})، أو ارفعهم من ملف Excel</p><div class="row" style="margin-bottom:8px"><label class="btn p" style="margin:0;color:#fff">رفع ملف Excel<input type="file" id="tchX" accept=".xlsx,.xls,.csv" hidden></label><button class="btn" data-act="tplT">⤓ نموذج الملف</button></div><textarea id="tch">${esc(D.teachers.join('\n'))}</textarea></div>
  <div class="card"><h2><span class="n">2</span>اللجان وعدد ${w.obs}</h2><div class="step"><b>عدد اللجان</b><span class="cnt">${k}</span></div><div class="step"><b>${w.obs} في كل لجنة</b>${stepper('obs.per',1,4)}</div>
  ${k?'':`<p class="note">وزّع ${w.sts} على اللجان أولًا.</p>`}<p class="note">أيام الاختبار والفترات تؤخذ من «جدول الاختبارات» (${days.length} أيام).</p>${days.length?'':`<button class="btn" data-act="go" data-v="tab">إعداد جدول الاختبارات</button>`}</div>`;
  if(days.length&&k){
@@ -456,9 +473,20 @@ function rObs(){
   `</div><div class="card"><h2>عدد مرات الملاحظة</h2>${D.teachers.map(t=>`<div class="step" style="min-height:36px"><span>${esc(t)}</span><span class="pill" style="background:var(--ambb);color:var(--amb)">${cnt[t]||0}</span></div>`).join('')}</div>`;
  }
  $('#oBody').innerHTML=h;
+ $('#tchX').onchange=e=>readT(e.target.files[0]);
  $('#tch').onchange=e=>{D.teachers=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save();render()};
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.act2==='asg'){const [d,p,c,s]=t.dataset.v.split('-');const k=`${d}-${p}-${c}`;(D.obs.asg[k]||=[])[+s]=t.value;save();if(cur==='obs')render()}});
+async function readT(f){if(!f)return;try{await loadX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const r=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
+ const h=Math.max(0,r.findIndex(x=>x.some(c=>/اسم/.test(c))));const hd=r[h]||[];let ni=hd.findIndex(c=>/اسم/.test(clean(c)));
+ if(ni<0){const body=r.slice(1,20);ni=0;let best=0;(r[0]||[]).forEach((_,i)=>{const L=body.reduce((a,x)=>a+clean(x[i]).length,0);if(L>best){best=L;ni=i}})}
+ const ex=hd.findIndex(c=>/استثناء|إعفاء|معفى/.test(clean(c)));
+ const L=r.slice(h+1).filter(x=>!(ex>=0&&clean(x[ex]))).map(x=>clean(x[ni])).filter(n=>n&&!/^\d+$/.test(n)&&!/^اسم/.test(n));
+ if(!L.length)return toast('لا توجد أسماء في الملف');D.teachers=[...new Set(L)];D.obs.asg={};save();render();toast('تم استيراد '+D.teachers.length+' اسمًا')}catch{toast('تعذّرت قراءة الملف')}}
+ACT.tplT=async()=>{try{await loadX()}catch{return toast('تعذّر تحميل مكتبة Excel')}const w=W(),f=D.cfg.tch==='f';
+ const ws=XLSX.utils.aoa_to_sheet([['م','اسم '+w.t,'التخصص','ملاحظات'],[1,f?'نورة محمد العتيبي':'أحمد محمد الزهراني','الرياضيات',''],[2,f?'سارة خالد الحربي':'خالد سعد الغامدي','العلوم',''],[3,f?'ريم ناصر القحطاني':'ناصر علي الشهري','لغتي','']]);ws['!cols']=[{wch:5},{wch:32},{wch:18},{wch:24}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,w.ts);wb.Workbook={Views:[{RTL:true}]};
+ if(await saveFile(`نموذج-أسماء-${w.ts}.xlsx`,XLSX.write(wb,{type:'array',bookType:'xlsx'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))toast('تم تنزيل النموذج')};
 ACT.obsAuto=()=>{const days=obsDays(),T=D.teachers;if(!T.length||!days.length||!D.coms.length)return toast('أكمل '+W().ts+' والجدول واللجان أولًا');
  const cnt=Object.fromEntries(T.map(t=>[t,0]));let rot=0;D.obs.asg={};
  days.forEach(d=>{const pi=D.tab.days.indexOf(d);for(let p=0;p<d.p;p++){const used=new Set();D.coms.forEach((c,ci)=>{const a=[];for(let s=0;s<D.obs.per;s++){
@@ -474,15 +502,15 @@ function rTab(){
  const on=t.days.filter(d=>d.on).length;
  let h=`<div class="card"><h2><span class="n">1</span>الفصل والعام والمدة</h2>
  <div class="grid2"><div><label>الفصل</label>${seg('cfg.sem',[['الأول','الأول'],['الثاني','الثاني'],['الثالث','الثالث']])}</div>${fld('cfg.year','العام (هـ)','1448')}
- <div><label>البداية</label><input type="date" id="tStart" value="${esc(t.start)}"></div><div><label>عدد أيام الاختبار</label>${`<span class="stp"><button data-act="tdays" data-v="-1">−</button><output>${t.days.length}</output><button data-act="tdays" data-v="1">+</button></span>`}</div></div>
- <p class="note">البداية ${esc(wd(t.start))} ${esc(hj(t.start))} · الجمعة والسبت خارج الجدول تلقائيًا</p></div>
+ <div style="grid-column:1/-1"><label>البداية (هجري)</label>${hpick('tstart',t.start)}</div><div><label>عدد أيام الاختبار</label>${`<span class="stp"><button data-act="tdays" data-v="-1">−</button><output>${t.days.length}</output><button data-act="tdays" data-v="1">+</button></span>`}</div></div>
+ <p class="note">البداية ${esc(wd(t.start))} ${esc(hjl(t.start))} · الجمعة والسبت خارج الجدول تلقائيًا</p></div>
  <div class="card"><h2><span class="n">2</span>زمن الفترتين</h2>${t.times.map((x,i)=>`<div class="row" style="margin-bottom:8px"><b style="flex:0 0 110px">${PER[i]}</b><input type="time" data-k="tab.times.${i}.0" value="${esc(x[0])}" style="flex:1"><input type="time" data-k="tab.times.${i}.1" value="${esc(x[1])}" style="flex:1"></div>`).join('')}</div>
  <div class="card"><h2><span class="n">3</span>أيام الاختبار والمواد</h2><p class="sub">أطفئ اليوم ليخرج من الجدول، واختر عدد فتراته (${on} من ${t.days.length})</p>
  <datalist id="subs">${SUBJ_().map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
  ${t.days.map((d,di)=>`<div class="gr" style="--gc:${d.on?'var(--ac)':'var(--ln)'}"><div class="row" style="justify-content:space-between"><span><b>${esc(wd(d.date))}</b> <span class="note">${esc(hj(d.date))}</span></span><button class="sw ${d.on?'on':''}" data-act="tday" data-v="${di}" aria-label="تفعيل اليوم"></button></div>
  ${d.on?`<div style="margin:8px 0">${seg(`tab.days.${di}.p`,[[1,'فترة واحدة'],[2,'فترتان']])}</div>${D.grades.map(g=>`<div class="row" style="margin-top:6px"><b style="flex:0 0 100px;font-size:14px">${esc(g.name)}</b>${Array.from({length:d.p},(_,p)=>`<input list="subs" data-k="tab.sub.${g.id}.${di}-${p}" value="${esc(t.sub[g.id]?.[di+'-'+p]||'')}" placeholder="${PER[p]}" style="flex:1 1 120px">`).join('')}</div>`).join('')}`:''}</div>`).join('')}</div>`;
  $('#tBody').innerHTML=h;
- $('#tStart').onchange=e=>{t.start=e.target.value;t.days=[];buildDays(Math.max(1,+$('#tBody output').textContent||5));save();render()};
+ HK.tstart=g=>{const n=t.days.length||5;t.start=g;t.days=[];buildDays(n);save();render()};
 }
 ACT.tdays=b=>{buildDays(Math.max(1,Math.min(20,D.tab.days.length+ +b.dataset.v)));save();render()};
 ACT.tday=b=>{const d=D.tab.days[+b.dataset.v];d.on=!d.on;save();render()};
@@ -502,13 +530,13 @@ function rRec(){
  rc.com=Math.min(rc.com,D.coms.length-1);if(!rc.day)rc.day=ymd(new Date());
  const c=D.coms[rc.com],m=SM(),st=comSt(c,m).sort((a,b)=>a.seat-b.seat);
  let H=0,A=0,L=0;st.forEach(s=>{const v=marks[s.id]||'h';v==='a'?A++:v==='l'?L++:H++});const T=st.length,pc=x=>T?x/T*100:0;
- $('#rBody').innerHTML=`<div class="card"><div class="grid3"><div><label>اللجنة</label><select id="rcCom">${D.coms.map((x,i)=>`<option value="${i}" ${i===rc.com?'selected':''}>${cname(i)}</option>`).join('')}</select></div><div><label>التاريخ</label><input type="date" id="rcDay" value="${esc(rc.day)}"></div><div><label>الفترة</label><select id="rcP">${PER.map((p,i)=>`<option value="${i}" ${i===rc.p?'selected':''}>${p}</option>`).join('')}</select></div></div>
+ $('#rBody').innerHTML=`<div class="card"><div class="grid3 rcg"><div><label>اللجنة</label><select id="rcCom">${D.coms.map((x,i)=>`<option value="${i}" ${i===rc.com?'selected':''}>${cname(i)}</option>`).join('')}</select></div><div><label>التاريخ (هجري)</label>${hpick('rcday',rc.day)}</div><div><label>الفترة</label><select id="rcP">${PER.map((p,i)=>`<option value="${i}" ${i===rc.p?'selected':''}>${p}</option>`).join('')}</select></div></div>
  <div class="stats"><div class="st"><b>${T}</b><span>المجموع</span></div><div class="st"><b>${H}</b><span>حاضر</span></div><div class="st a"><b>${A}</b><span>غائب</span></div><div class="st l"><b>${L}</b><span>متأخر</span></div></div>
  <div class="bar"><i style="width:${pc(H)}%;background:var(--g)"></i><i style="width:${pc(L)}%;background:var(--amb)"></i><i style="width:${pc(A)}%;background:var(--red)"></i></div></div>
  <div class="card"><div class="row" style="margin-bottom:6px"><input id="rq" type="search" placeholder="بحث بالاسم أو رقم الجلوس" style="flex:1"><button class="btn" data-act="allH">الكل حاضر</button></div><ul style="list-style:none;margin:0;padding:0" id="rList"></ul></div>`;
  const list=()=>{const q=rq.trim();$('#rList').innerHTML=st.filter(s=>!q||s.name.includes(q)||String(s.seat).includes(q)).map(s=>{const v=marks[s.id]||'h';return `<li class="sr ${v==='a'?'ab':''}"><span class="seat">${esc(s.seat)}</span><span class="nm">${esc(s.name)}<small>${esc(s.gn)}${s.cls?' · '+esc(s.cls):''}</small></span><span class="mk">${[['h','حاضر'],['l','متأخر'],['a','غائب']].map(([x,t])=>`<button class="${x} ${v===x?'on':''}" data-act="mk" data-id="${esc(s.id)}" data-v="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</span></li>`}).join('')||'<li class="empty">لا نتائج</li>'};
  $('#rq').value=rq;list();$('#rq').oninput=e=>{rq=e.target.value;list()};
- $('#rcCom').onchange=e=>{rc.com=+e.target.value;marks={};render()};$('#rcDay').onchange=e=>rc.day=e.target.value;$('#rcP').onchange=e=>rc.p=+e.target.value;
+ $('#rcCom').onchange=e=>{rc.com=+e.target.value;marks={};render()};HK.rcday=g=>{rc.day=g};$('#rcP').onchange=e=>rc.p=+e.target.value;
 }
 ACT.mk=b=>{marks[b.dataset.id]=b.dataset.v;const y=scrollY;render();scrollTo(0,y)};
 ACT.allH=()=>{marks={};render()};
@@ -523,7 +551,7 @@ function rLog(){
  const days=[...new Set(rs.map(r=>r.date))].sort().reverse();
  const txt=days.map(d=>`📋 غياب اختبارات ${wd(d)} ${hj(d)}\n`+rs.filter(r=>r.date===d).map(r=>{const ab=r.list.filter(x=>x.m==='a'),lt=r.list.filter(x=>x.m==='l');return `• ${cname(r.com)} – ${PER[r.p]}\n  الغائبون (${ab.length}): ${ab.map(x=>x.name).join('، ')||'لا يوجد'}${lt.length?`\n  المتأخرون: ${lt.map(x=>x.name).join('، ')}`:''}`}).join('\n')).join('\n\n');
  $('#lBody').innerHTML=`<div class="card"><div class="stats" style="margin:0"><div class="st"><b>${rs.length}</b><span>سجل</span></div><div class="st"><b>${tot.t?Math.round(tot.h/tot.t*100):0}%</b><span>الحضور</span></div><div class="st a"><b>${tot.a}</b><span>غياب</span></div><div class="st l"><b>${tot.l}</b><span>تأخر</span></div></div></div>
- <div class="card"><h2>السجلات المحفوظة</h2>${rs.map(r=>{const a=r.list.filter(x=>x.m==='a').length,l=r.list.filter(x=>x.m==='l').length,dd=new Date(r.date+'T12:00');return `<div class="rec"><div class="dt"><b>${dd.getDate()}</b><span>${esc(dd.toLocaleDateString('ar-SA-u-ca-gregory',{month:'short'}))}</span></div><div class="inf"><b>${cname(r.com)}</b><small>${esc(wd(r.date))} · ${PER[r.p]}</small><div class="row" style="gap:4px;margin-top:4px"><span class="pill pl h">حاضر ${r.list.length-a-l}</span><span class="pill pl a">غائب ${a}</span>${l?`<span class="pill pl l">متأخر ${l}</span>`:''}</div></div><button class="btn" data-act="recOpen" data-v="${esc(r.id)}">عرض</button></div>`}).join('')||`<p class="empty">لا توجد سجلات. احفظ أول رصد من «رصد الغياب».</p>`}</div>
+ <div class="card"><h2>السجلات المحفوظة</h2>${rs.map(r=>{const a=r.list.filter(x=>x.m==='a').length,l=r.list.filter(x=>x.m==='l').length,dd=hp(r.date);return `<div class="rec"><div class="dt"><b>${dd.d}</b><span>${esc(HM[dd.m-1])}</span></div><div class="inf"><b>${cname(r.com)}</b><small>${esc(wd(r.date))} · ${PER[r.p]}</small><div class="row" style="gap:4px;margin-top:4px"><span class="pill pl h">حاضر ${r.list.length-a-l}</span><span class="pill pl a">غائب ${a}</span>${l?`<span class="pill pl l">متأخر ${l}</span>`:''}</div></div><button class="btn" data-act="recOpen" data-v="${esc(r.id)}">عرض</button></div>`}).join('')||`<p class="empty">لا توجد سجلات. احفظ أول رصد من «رصد الغياب».</p>`}</div>
  <div class="card"><h2>أكثر ${w.sts} غيابًا</h2>${top.map(p=>`<div class="rank"><span class="nm">${esc(p.n)}</span><span class="tr"><i style="width:${p.a/mx*100}%"></i></span><span class="n">${p.a}</span></div>`).join('')||'<p class="empty">لا غياب مسجل</p>'}</div>
  <div class="card"><h2>تقرير نصي للمشاركة</h2><textarea id="rtxt" readonly>${esc(txt||'لا توجد سجلات.')}</textarea><div class="row" style="margin-top:8px"><button class="btn p" data-act="copy">نسخ التقرير</button></div></div>`;
 }
@@ -556,10 +584,10 @@ function rSet(){const w=W();
 async function saveFile(name,text,type){const blob=new Blob([text],{type});
  try{if(DL){await DL.save({filename:name,data:blob});return true}}catch{return false}
  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return true}catch{return false}}
-ACT.jsonSave=async()=>{const d=new Date(),stamp=`${ymd(d)}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+ACT.jsonSave=async()=>{const d=new Date(),H=hp(d),stamp=`${H.y}-${pad(H.m)}-${pad(H.d)}_${pad(d.getHours())}${pad(d.getMinutes())}`;
  const name=`سجلات-الاختبارات_${(D.cfg.school||'').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'نسخة'}_${stamp}.json`;
  const out={app:'exam-records',v:2,saved:d.toISOString(),data:{...D,_saved:undefined}};
- if(await saveFile(name,JSON.stringify(out,null,1),'application/json')){D._saved=d.toLocaleString('ar-SA-u-nu-latn');save();if(cur==='set')render();toast('تم حفظ الملف')}else toast('لم يكتمل الحفظ')};
+ if(await saveFile(name,JSON.stringify(out,null,1),'application/json')){D._saved=hjl(ymd(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes());save();if(cur==='set')render();toast('تم حفظ الملف')}else toast('لم يكتمل الحفظ')};
 document.addEventListener('change',e=>{if(e.target.id!=='jsonIn'||!e.target.files[0])return;const f=e.target.files[0],r=new FileReader();
  r.onload=()=>{try{const x=JSON.parse(r.result),d=x.data||x;if(!Array.isArray(d.grades))throw 0;
   confirmBox(`فتح «${f.name}» واستبدال البيانات الحالية؟ (${d.grades.reduce((a,g)=>a+(g.students?.length||0),0)} ${W().st2}، ${d.coms?.length||0} لجنة)`,()=>{D=d;D.ui||={theme:'auto'};D.sig||={};D.sample=false;save();go('home');toast('تم فتح الملف')})}
