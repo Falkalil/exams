@@ -289,6 +289,11 @@ function layoutCells(ids,m,cols,rows,door,empty,lay){
  const cells=Array(total).fill(null);let i=0;for(const p of pos){if(near.includes(p))continue;if(i<seq.length)cells[p]=seq[i++]}
  return{cells,cols,rows};
 }
+const LET=['أ','ب','ج','د','هـ','و','ز','ح','ط','ي','ك','ل','م','ن'];
+const GORD={'أول':'الأول','اول':'الأول','ثاني':'الثاني','ثالث':'الثالث','رابع':'الرابع','خامس':'الخامس','سادس':'السادس'};
+const gShort=n=>{const w=String(n).trim().split(/\s+/)[0];return GORD[w]||n};
+function classRooms(){const out=[];D.grades.forEach(g=>{const cl=[...new Set(g.students.map(s=>s.cls).filter(Boolean))].sort((a,b)=>arc(a,b));const n=Math.max(1,cl.length);for(let k=0;k<n;k++)out.push({key:g.name+'|'+(cl[k]||''),label:`${gShort(g.name)}/${LET[k]||k+1}`})});return out}
+function autoPlaces(){const R=classRooms();let extra=0;D.coms.forEach((c,i)=>{c.place=R[i]?R[i].label:'قاعة إضافية '+(++extra)})}
 function distribute(){
  const d=D.dist,tot=D.grades.reduce((a,g)=>a+g.students.length,0);if(!tot)return toast('لا يوجد '+W().sts+' بعد');
  D.grades.forEach(g=>{let l=[...g.students];if(d.order==='abc')l.sort((a,b)=>arc(a.name,b.name));else if(d.order==='cls')l.sort((a,b)=>arc(a.cls,b.cls)||arc(a.name,b.name));else shuffle(l);
@@ -296,12 +301,12 @@ function distribute(){
  const k=Math.max(1,Math.min(tot,d.mode==='count'?d.n:Math.ceil(tot/Math.max(1,d.cap))));
  let parts;
  let places=null;
- if(d.mix==='cls'){const by={};D.grades.forEach(g=>g.students.forEach(s=>{const key=g.name+'|'+(s.cls||'');(by[key]||=[]).push(s.id)}));const gix=Object.fromEntries(D.grades.map((g,i)=>[g.name,i])),ks=Object.keys(by).sort((a,b)=>{const [ga,ca]=a.split('|'),[gb,cb]=b.split('|');return gix[ga]-gix[gb]||arc(ca,cb)});parts=ks.map(k=>by[k]);places=ks.map(k=>{const [gn,c]=k.split('|');return c?'فصل '+c:gn})}
+ if(d.mix==='cls'){const by={};D.grades.forEach(g=>g.students.forEach(s=>{const key=g.name+'|'+(s.cls||'');(by[key]||=[]).push(s.id)}));const gix=Object.fromEntries(D.grades.map((g,i)=>[g.name,i])),ks=Object.keys(by).sort((a,b)=>{const [ga,ca]=a.split('|'),[gb,cb]=b.split('|');return gix[ga]-gix[gb]||arc(ca,cb)});parts=ks.map(k=>by[k]);places=(()=>{const R=Object.fromEntries(classRooms().map(r=>[r.key,r.label]));return ks.map(k=>R[k]||k.split('|')[1]||k.split('|')[0])})()}
  else if(d.mix==='mixed'){parts=Array.from({length:k},()=>[]);let off=0;D.grades.forEach(g=>{const ch=chunks(g.students.map(s=>s.id),k);ch.forEach((c,i)=>parts[(i+off)%k].push(...c));off+=g.students.length%k})}
  else parts=chunks(D.grades.flatMap(g=>g.students.map(s=>s.id)),k);
  const m=SM(),old=D.coms;
- D.coms=parts.map((p,i)=>{const o=old[i]||{};const L=layoutCells(p,m,d.cols,d.rows,o.door||d.door,o.empty??d.empty,d.lay);return{id:o.id||uid(),place:places?places[i]:(o.place||''),door:o.door||d.door,empty:o.empty??d.empty,...L}});
- D.sample=false;save();
+ D.coms=parts.map((p,i)=>{const o=old[i]||{};const L=layoutCells(p,m,d.cols,d.rows,o.door||d.door,o.empty??d.empty,d.lay);return{id:o.id||uid(),place:places?places[i]:'',door:o.door||d.door,empty:o.empty??d.empty,...L}});
+ if(!places)autoPlaces();D.sample=false;save();
 }
 function relayout(c){const m=SM();const L=layoutCells(c.cells.filter(Boolean),m,c.cols,c.rows,c.door,c.empty,D.dist.lay);Object.assign(c,L)}
 
@@ -447,7 +452,7 @@ function kroki(){
  <div class="grid2"><div><label>مقر اللجنة</label><input data-k="coms.${kIdx}.place" value="${esc(c.place)}" placeholder="مثال: فصل 1/1"></div><div><label>طاولات فارغة عند الباب</label>${seg(`coms.${kIdx}.empty`,[[0,'0'],[1,'1'],[2,'2'],[3,'3']])}</div></div>
  <label style="margin-top:10px">باب هذه القاعة</label>${seg(`coms.${kIdx}.door`,[['fr','أمام يمين'],['fl','أمام يسار'],['br','خلف يمين'],['bl','خلف يسار']])}
  <div class="step"><b>أعمدة هذه القاعة</b>${stepper(`coms.${kIdx}.cols`,1,10)}</div><div class="step"><b>صفوف هذه القاعة</b>${stepper(`coms.${kIdx}.rows`,1,15)}</div>
- <button class="btn w" data-act="krel">إعادة ترتيب هذه اللجنة</button>
+ <div class="row" style="flex-wrap:nowrap"><button class="btn w" data-act="krel">إعادة ترتيب هذه اللجنة</button><button class="btn w" data-act="kplaces">تسمية المقار تلقائيًا</button></div>
  <p class="note" style="margin:12px 0 14px">للتبديل: اضغط طاولة ثم طاولة أخرى (أو مكانًا فارغًا) لتتبادلا.</p>
  <div class="room"><span class="door ${c.door}">الباب</span><div class="board">السبورة</div>
  <div class="desks" style="grid-template-columns:repeat(${c.cols},minmax(0,1fr))">${c.cells.map((id,i)=>{const s=id&&m[id];return s?`<button class="dk ${selCell===i?'sel':''}" style="--c:${gcol(s.gi)}" data-act="cell" data-v="${i}"><b>${esc(s.seat)}</b><span>${esc(s.name)}</span></button>`:`<button class="dk e ${selCell===i?'sel':''}" data-act="cell" data-v="${i}">فارغة</button>`}).join('')}</div></div>
@@ -456,6 +461,7 @@ function kroki(){
 }
 ACT.kp=b=>{kIdx=(kIdx+ +b.dataset.v+D.coms.length)%D.coms.length;selCell=null;render()};
 ACT.cell=b=>{const i=+b.dataset.v,c=D.coms[kIdx];if(selCell===null){selCell=i}else{[c.cells[selCell],c.cells[i]]=[c.cells[i],c.cells[selCell]];selCell=null;save()}render()};
+ACT.kplaces=()=>{autoPlaces();save();render();toast('تمت تسمية مقار '+D.coms.length+' لجنة')};
 ACT.krel=()=>{relayout(D.coms[kIdx]);save();render();toast('تمت إعادة الترتيب')};
 // إعادة التخطيط عند تغيير الأعمدة/الصفوف/الباب لكل لجنة
 const _inc=ACT.inc,_set=ACT.set;
