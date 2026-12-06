@@ -60,7 +60,7 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}body{
 .ib svg{width:22px;height:22px}
 .view{display:none;padding:14px 0 24px}#v-dist,#v-obs,#v-tab,#v-rec{padding-bottom:20px}
 .ft{text-align:center;color:var(--mut);font-size:14px;padding:8px 0 110px;display:flex;flex-direction:column;align-items:center;gap:8px}.ft b{color:var(--ink)}
-.ft a{display:inline-flex;align-items:center;gap:6px;background:#229ED9;color:#fff;text-decoration:none;border-radius:99px;padding:8px 14px 8px 16px;font-weight:700;min-height:44px}.view.on{display:block}
+.ft a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#229ED9;color:#fff;text-decoration:none;box-shadow:0 4px 12px rgba(34,158,217,.35)}.ft a svg{margin-inline-start:-2px}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
 h2{font-size:18px;margin:0 0 4px;line-height:1.3;display:flex;align-items:center;gap:8px}
 h2 .n{width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
@@ -201,13 +201,13 @@ textarea{min-height:130px;line-height:1.7;resize:vertical}
   <div class="dock"><div class="wrap"><button class="btn p w" data-act="recSave">حفظ الرصد</button></div></div></section>
 <section class="view" id="v-log"><div id="lBody"></div></section>
 <section class="view" id="v-set"><div id="sBody"></div></section>
-<footer class="ft"><div>تصميم <b>أ. فهد الشيخي</b></div><a href="https://t.me/falkalil85" target="_blank" rel="noopener" aria-label="قناة التليجرام"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9.8 15.3l-.4 5.4c.6 0 .8-.3 1.1-.5l2.7-2.6 5.6 4.1c1 .6 1.8.3 2-1l3.6-17c.4-1.5-.6-2.1-1.6-1.7L1.5 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.2 5.5c.6-.4 1.1-.2.7.2"/></svg><span dir="ltr" data-latin>@falkalil85</span></a></footer>
+<footer class="ft"><span>للتواصل</span><a href="https://t.me/falkalil85" target="_blank" rel="noopener" aria-label="التواصل عبر التليجرام" title="التواصل عبر التليجرام"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M9.8 15.3l-.4 5.4c.6 0 .8-.3 1.1-.5l2.7-2.6 5.6 4.1c1 .6 1.8.3 2-1l3.6-17c.4-1.5-.6-2.1-1.6-1.7L1.5 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.2 5.5c.6-.4 1.1-.2.7.2"/></svg></a></footer>
 </main>
 
 <style>
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:30}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
 .modal.on{display:flex}
-.sheet{background:var(--card);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet{background:var(--card);width:min(520px,100%);max-height:min(86vh,760px);overflow:auto;border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:pop .18s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}
 .sheet h3{margin:0 0 4px;font-size:19px}
 .pv{width:100%;height:58vh;border:1px solid var(--ln);border-radius:12px;background:#fff;margin-top:10px}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:#14211b;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:40;white-space:nowrap;font-size:15px}
