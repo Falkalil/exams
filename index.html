@@ -296,7 +296,7 @@ function sample(stage='m'){
   print:{cardStyle:'table',cardColor:'grade',perPage:10,listCol:'sig',cover:{titles:[],theme:0,design:0,orient:'p'}}};
 }
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!D||!D.grades)D=sample();D.ui||={};D.ui.digits||='ar';D.cfg.stage||='m';D.logo||={};if(D.cfg.school==='المتوسطة النموذجية'){D.cfg.school='';D.cfg.edu='';D.cfg.office=''}D.ui||={theme:'auto'};D.sig||={};
+if(!D||!D.grades)D=sample();D.print||={};D.print.cardCols||=2;D.print.cardRows||=(({8:4,10:5,12:6,16:8})[D.print.perPage]||5);D.ui||={};D.ui.digits||='ar';D.cfg.stage||='m';D.logo||={};if(D.cfg.school==='المتوسطة النموذجية'){D.cfg.school='';D.cfg.edu='';D.cfg.office=''}D.ui||={theme:'auto'};D.sig||={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
 const W=()=>{const f=D.cfg.stu==='f',t=D.cfg.tch==='f';return{st:f?'الطالبة':'الطالب',sts:f?'الطالبات':'الطلاب',ob:t?'الملاحظة':'الملاحظ',obs:t?'الملاحظات':'الملاحظين',t:t?'المعلمة':'المعلم',ts:t?'المعلمات':'المعلمين',st2:f?'طالبة':'طالب'}};
 const allSt=()=>D.grades.flatMap(g=>g.students.map(s=>({...s,g:g.id})));
@@ -735,7 +735,7 @@ const BINDT=['ملف الكنترول','استلام أوراق الإجابة �
 ACT.pr=b=>{PK=b.dataset.k;if(!psel)psel=new Set(D.coms.map(c=>c.id));printSheet()};
 function printSheet(){
  const p=D.print,com=['cards','kroki','lists','covers','receipt'].includes(PK);let o='';
- if(PK==='cards')o=`<label>شكل البطاقة</label>${seg('print.cardStyle',[['table','جدول'],['card','بطاقة'],['strip','شريط جانبي']])}<label style="margin-top:8px">اللون</label>${seg('print.cardColor',[['grade','حسب الصف'],['0','أخضر'],['1','كحلي'],['4','أزرق']])}<label style="margin-top:8px">في الصفحة</label>${seg('print.perPage',[[8,'8'],[10,'10'],[12,'12'],[16,'16']])}`;
+ if(PK==='cards')o=`<label>شكل البطاقة</label>${seg('print.cardStyle',[['table','جدول'],['card','بطاقة'],['strip','شريط جانبي']])}<label style="margin-top:8px">اللون</label>${seg('print.cardColor',[['grade','حسب الصف'],['0','أخضر'],['1','كحلي'],['4','أزرق']])}<label style="margin-top:8px">عدد الأعمدة</label>${seg('print.cardCols',[[2,'عمودان'],[3,'ثلاثة أعمدة']])}<label style="margin-top:8px">الصفوف في الصفحة</label>${seg('print.cardRows',[[4,'٤'],[5,'٥'],[6,'٦'],[7,'٧'],[8,'٨']])}<p class="note">${(+D.print.cardCols||2)*(+D.print.cardRows||5)} ملصقًا في كل ورقة A4</p>`;
  if(PK==='lists')o=`<label>أعمدة إضافية</label>${seg('print.listCol',[['sig','توقيع'],['days','حضور الأيام'],['none','بدون']])}`;
  if(PK==='bind')o=`<label>اتجاه الورقة</label>${seg('print.cover.orient',[['p','طولي'],['l','عرضي']])}<label style="margin-top:8px">التصميم</label>${seg('print.cover.design',[[0,'إطار مزخرف'],[1,'شريط جانبي'],[2,'بطاقة مركزية']])}<label style="margin-top:8px">اللون</label><div class="chips">${TH.map((t,i)=>`<button class="chip ${p.cover.theme==i?'on':''}" data-act="set" data-k="print.cover.theme" data-v="${i}">${t[2]}</button>`).join('')}</div>
  <label style="margin-top:8px">العناوين <button class="btn" style="min-height:30px;padding:2px 10px;font-size:13px" data-act="bindAll">تحديد الكل</button></label><div class="chips">${BINDT.map(t=>`<button class="chip ${p.cover.titles.includes(t)?'on':''}" data-act="bindT" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
@@ -764,19 +764,19 @@ function build(auto){
  const range=st=>{const s=st.map(x=>x.seat).sort((a,b)=>a-b);return s.length?`من ${s[0]} إلى ${s[s.length-1]}`:'—'};
  let body='',css='',acc=0;
  if(PK==='cards'){
-  const p=D.print,per=+p.perPage,[cl,rw]={8:[2,4],10:[2,5],12:[2,6],16:[2,8]}[per]||[2,5];
+  const p=D.print,cl=+p.cardCols||2,rw=+p.cardRows||5,per=cl*rw;
   const all=cs.flatMap(c=>c.cells.filter(Boolean).map(id=>({...m[id],c:c.i})).filter(x=>x.name));
   const col=s=>p.cardColor==='grade'?gcol(s.gi):TH[+p.cardColor][0];const pages=[];for(let i=0;i<all.length;i+=per)pages.push(all.slice(i,i+per));
   const card=s=>{const c=col(s);if(p.cardStyle==='table')return `<div class="sk t" style="--c:${c}"><div class="h"><span>${esc(D.cfg.school)}</span><span>${esc(D.cfg.exam)}</span></div><table><tr><th>الاسم</th><td class="r nm">${esc(s.name)}</td></tr><tr><th>رقم الجلوس</th><td class="no">${esc(s.seat)}</td></tr><tr><th>الصف</th><td>${esc(s.gn)}${s.cls?' · '+esc(s.cls):''}</td></tr><tr><th>اللجنة</th><td>${cname(s.c)}</td></tr></table></div>`;
    if(p.cardStyle==='strip')return `<div class="sk s" style="--c:${c}"><div class="bd"><b>${esc(s.seat)}</b><span>رقم الجلوس</span></div><div class="tx"><div class="nm">${esc(s.name)}</div><div>${esc(s.gn)}${s.cls?' · '+esc(s.cls):''}</div><div>${cname(s.c)}</div><small>${esc(D.cfg.school)}</small></div></div>`;
    return `<div class="sk k" style="--c:${c}"><div class="h"><span>${esc(D.cfg.school)}</span><span>${cname(s.c)}</span></div><div class="no">${esc(s.seat)}</div><div class="nm">${esc(s.name)}</div><div class="g">${esc(s.gn)}${s.cls?' · '+esc(s.cls):''}</div></div>`};
-  body=pages.map(pg=>`<section class="pg lab"><div class="grid" style="grid-template-columns:repeat(${cl},1fr);grid-template-rows:repeat(${rw},1fr)">${pg.map(card).join('')}</div></section>`).join('');
-  const big=rw>=8?26:rw>=6?32:40;
+  body=pages.map(pg=>`<section class="pg lab"><div class="grid c${cl}" style="grid-template-columns:repeat(${cl},1fr);grid-template-rows:repeat(${rw},1fr)">${pg.map(card).join('')}</div></section>`).join('');
+  const big=Math.round((cl===3?34:42)*(rw>=8?.66:rw>=7?.74:rw>=6?.82:rw>=5?.92:1));
   css=`.lab{padding:4mm}.grid{display:grid;gap:3.5mm;height:262mm}.sk{border:1.6px solid var(--c);border-radius:3mm;overflow:hidden;display:flex;flex-direction:column;font-size:11px}
   .sk .h{display:flex;justify-content:space-between;background:var(--c);color:#fff;padding:1mm 2.5mm;font-size:9.5px;font-weight:700}
   .sk.t table{flex:1}.sk.t th,.sk.t td{border:0;border-bottom:1px solid #e1e6e3;height:auto;padding:0.6mm 2mm}.sk.t th{width:26%;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);font-size:10px}.sk.t .no{font-size:${big-10}px;font-weight:800;color:var(--c)}.sk.t .nm{font-weight:800;font-size:12px}
   .sk.k{align-items:center;text-align:center}.sk.k .h{width:100%}.sk.k .no{font-size:${big}px;font-weight:800;color:var(--c);line-height:1;margin:auto 0 1mm}.sk.k .nm{font-size:13px;font-weight:800}.sk.k .g{color:#555;margin-bottom:auto}
-  .sk.s{flex-direction:row}.sk.s .bd{background:var(--c);color:#fff;width:34%;display:flex;flex-direction:column;align-items:center;justify-content:center}.sk.s .bd b{font-size:${big-6}px;line-height:1}.sk.s .bd span{font-size:9px}.sk.s .tx{flex:1;padding:2mm 3mm;display:flex;flex-direction:column;justify-content:center;gap:.6mm}.sk.s .nm{font-size:13px;font-weight:800}.sk.s small{color:#777;font-size:9px}`;
+  .sk.s{flex-direction:row}.sk.s .bd{background:var(--c);color:#fff;width:34%;display:flex;flex-direction:column;align-items:center;justify-content:center}.sk.s .bd b{font-size:${big-6}px;line-height:1}.sk.s .bd span{font-size:9px}.sk.s .tx{flex:1;padding:2mm 3mm;display:flex;flex-direction:column;justify-content:center;gap:.6mm}.sk.s .nm{font-size:13px;font-weight:800}.sk.s small{color:#777;font-size:9px}${cl===3?'.c3 .sk .h{font-size:8px;padding:.8mm 1.5mm}.c3 .sk .h span:last-child{display:none}.c3 .sk.t th{font-size:8.5px;width:31%;padding:.3mm .8mm}.c3 .sk.t td{font-size:10px;padding:.3mm 1mm}.c3 .sk.t .nm{font-size:10.5px;line-height:1.25}.c3 .sk.k .nm,.c3 .sk.s .nm{font-size:11px;line-height:1.3}.c3 .sk{font-size:9.5px}.c3 .sk.s .bd span{font-size:7.5px}':''}`;
  }
  if(PK==='kroki'){
   body=cs.map(c=>{const st=c.cells.filter(Boolean).map(id=>m[id]).filter(Boolean),gs=[...new Set(st.map(s=>s.gi))].sort();
