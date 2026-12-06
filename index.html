@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سجلات الاختبارات">
+<meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#3d9259">
 <meta name="description" content="أداة مجانية لكل المدارس: توزيع الطلاب على اللجان من Excel، الكروكي وبطاقات الجلوس، كشف الملاحظين، جدول الاختبارات ونماذج الكنترول — من الجوال وبدون تسجيل.">
 <link rel="artifact-thumbnail" href="og.jpg">
@@ -48,7 +53,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <body>
 <style>
 .top{position:sticky;top:0;z-index:15;background:var(--hd);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.top .wrap{display:flex;align-items:center;gap:10px;min-height:58px}
+.top{padding-top:env(safe-area-inset-top)}.top .wrap{display:flex;align-items:center;gap:10px;min-height:58px;padding-inline:max(14px,env(safe-area-inset-left))}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}body{overscroll-behavior-y:none}button{touch-action:manipulation}
 .top h1{font-size:19px;margin:0;font-weight:800;flex:1;line-height:1.2}
 .ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;flex:none}
 .ib svg{width:22px;height:22px}
@@ -195,7 +201,7 @@ textarea{min-height:130px;line-height:1.7;resize:vertical}
   <div class="dock"><div class="wrap"><button class="btn p w" data-act="recSave">حفظ الرصد</button></div></div></section>
 <section class="view" id="v-log"><div id="lBody"></div></section>
 <section class="view" id="v-set"><div id="sBody"></div></section>
-<footer class="ft"><div>تصميم <b>أ. فهد الشيخي</b></div><a href="https://t.me/falkalil85" target="_blank" rel="noopener" aria-label="قناة التليجرام"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9.8 15.3l-.4 5.4c.6 0 .8-.3 1.1-.5l2.7-2.6 5.6 4.1c1 .6 1.8.3 2-1l3.6-17c.4-1.5-.6-2.1-1.6-1.7L1.5 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.2 5.5c.6-.4 1.1-.2.7.2"/></svg><span dir="ltr">@falkalil85</span></a></footer>
+<footer class="ft"><div>تصميم <b>أ. فهد الشيخي</b></div><a href="https://t.me/falkalil85" target="_blank" rel="noopener" aria-label="قناة التليجرام"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M9.8 15.3l-.4 5.4c.6 0 .8-.3 1.1-.5l2.7-2.6 5.6 4.1c1 .6 1.8.3 2-1l3.6-17c.4-1.5-.6-2.1-1.6-1.7L1.5 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.2 5.5c.6-.4 1.1-.2.7.2"/></svg><span dir="ltr" data-latin>@falkalil85</span></a></footer>
 </main>
 
 <style>
@@ -226,9 +232,13 @@ function h2g(y,m,d){let t=new Date(Date.UTC(622,6,16,12)+((y-1)*354.367+(m-1)*29
  for(let i=0;i<8;i++){const q=hp(t),diff=(y-q.y)*354.367+(m-q.m)*29.5306+(d-q.d);if(Math.abs(diff)<.5)break;t=new Date(t.getTime()+Math.round(diff)*864e5)}
  let q=hp(t);let g=0;while((q.y!==y||q.m!==m||q.d!==d)&&g++<4){const back=q.y>y||(q.y===y&&(q.m>m||(q.m===m&&q.d>d)));if(back&&q.d===1&&q.m!==m){t=new Date(t.getTime()-864e5);break}t=new Date(t.getTime()+(back?-1:1)*864e5);q=hp(t)}
  return ymd(t)}
-const hpick=(key,val)=>{const v=hp(val||ymd(new Date())),Y=v.y;return `<span class="hpk" data-hk="${key}"><select aria-label="اليوم">${Array.from({length:30},(_,i)=>`<option ${i+1===v.d?'selected':''}>${i+1}</option>`).join('')}</select><select aria-label="الشهر">${HM.map((m,i)=>`<option value="${i+1}" ${i+1===v.m?'selected':''}>${m}</option>`).join('')}</select><select aria-label="السنة">${[Y-1,Y,Y+1].map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('')}</select></span>`};
+const hpick=(key,val)=>{const v=hp(val||ymd(new Date())),Y=v.y;return `<span class="hpk" data-hk="${key}"><select aria-label="اليوم">${Array.from({length:30},(_,i)=>`<option value="${i+1}" ${i+1===v.d?'selected':''}>${i+1}</option>`).join('')}</select><select aria-label="الشهر">${HM.map((m,i)=>`<option value="${i+1}" ${i+1===v.m?'selected':''}>${m}</option>`).join('')}</select><select aria-label="السنة">${[Y-1,Y,Y+1].map(y=>`<option value="${y}" ${y===Y?'selected':''}>${y}</option>`).join('')}</select></span>`};
 const HK={};document.addEventListener('change',e=>{const w=e.target.closest('.hpk');if(!w)return;const [d,m,y]=[...w.querySelectorAll('select')].map(x=>+x.value);const g=h2g(y,m,d);HK[w.dataset.hk]?.(g)});
 const hjl=s=>{const v=hp(s);return `${v.d} ${HM[v.m-1]} ${v.y}هـ`};
+const AD='٠١٢٣٤٥٦٧٨٩';const toAr=t=>String(t).replace(/[0-9]/g,d=>AD[d]);
+const useAr=()=>(D?.ui?.digits??'ar')==='ar';
+function digitize(root){if(!useAr())return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)||p.closest('[data-latin],input,textarea'))return NodeFilter.FILTER_REJECT;return /[0-9]/.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>n.data=toAr(n.data))}
+new MutationObserver(ms=>{if(!useAr())return;for(const m of ms){if(m.type==='characterData'){const n=m.target;if(/[0-9]/.test(n.data)&&n.parentElement&&!n.parentElement.closest('[data-latin],script,style,textarea'))n.data=toAr(n.data)}else m.addedNodes.forEach(n=>{if(n.nodeType===3){if(/[0-9]/.test(n.data)&&n.parentElement&&!n.parentElement.closest('[data-latin],script,style,textarea'))n.data=toAr(n.data)}else if(n.nodeType===1)digitize(n)})}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 const wd=s=>new Date(s+'T12:00').toLocaleDateString('ar-SA',{weekday:'long'});
 const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة','الثالثة عشرة','الرابعة عشرة','الخامسة عشرة','السادسة عشرة','السابعة عشرة','الثامنة عشرة','التاسعة عشرة','العشرون'];
 const cname=i=>'اللجنة '+(ORD[i]||i+1);
@@ -256,7 +266,7 @@ function sample(stage='m'){
   print:{cardStyle:'table',cardColor:'grade',perPage:10,listCol:'sig',cover:{titles:[],theme:0,design:0,orient:'p'}}};
 }
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
-if(!D||!D.grades)D=sample();D.cfg.stage||='m';D.logo||={};if(D.cfg.school==='المتوسطة النموذجية'){D.cfg.school='';D.cfg.edu='';D.cfg.office=''}D.ui||={theme:'auto'};D.sig||={};
+if(!D||!D.grades)D=sample();D.ui||={};D.ui.digits||='ar';D.cfg.stage||='m';D.logo||={};if(D.cfg.school==='المتوسطة النموذجية'){D.cfg.school='';D.cfg.edu='';D.cfg.office=''}D.ui||={theme:'auto'};D.sig||={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
 const W=()=>{const f=D.cfg.stu==='f',t=D.cfg.tch==='f';return{st:f?'الطالبة':'الطالب',sts:f?'الطالبات':'الطلاب',ob:t?'الملاحظة':'الملاحظ',obs:t?'الملاحظات':'الملاحظين',t:t?'المعلمة':'المعلم',ts:t?'المعلمات':'المعلمين',st2:f?'طالبة':'طالب'}};
 const allSt=()=>D.grades.flatMap(g=>g.students.map(s=>({...s,g:g.id})));
@@ -568,7 +578,7 @@ ACT.recDel=b=>{D.recs=D.recs.filter(x=>x.id!==b.dataset.v);save();closeM();rende
 
 /* ===== الإعدادات ===== */
 function rSet(){const w=W();
- $('#sBody').innerHTML=`<div class="card"><h2>المظهر</h2><p class="sub">الوضع النهاري أو الليلي، أو حسب الجهاز</p>${seg('ui.theme',[['auto','تلقائي'],['light','نهاري ☀'],['dark','ليلي ☾']])}</div>
+ $('#sBody').innerHTML=`<div class="card"><h2>المظهر</h2><p class="sub">الوضع النهاري أو الليلي، أو حسب الجهاز</p>${seg('ui.theme',[['auto','تلقائي'],['light','نهاري ☀'],['dark','ليلي ☾']])}<label style="margin-top:12px">الأرقام في الموقع والمطبوعات</label><div data-latin>${seg('ui.digits',[['ar','هندية ١٢٣'],['en','عربية 123']])}</div></div>
  <div class="card" id="instCard" hidden><h2>التثبيت على سطح المكتب</h2><p class="sub" id="instTxt"></p><button class="btn p" id="instBtn" data-act="install"></button></div>
  <div class="card"><h2>التواقيع والختم</h2><p class="sub">تُعتمد في تذييل كل الكشوف والنماذج المطبوعة. ارفع صورة التوقيع (تُزال الخلفية البيضاء تلقائيًا) أو وقّع بإصبعك.</p>
  <label class="row" style="color:var(--ink);font-size:15px;margin-bottom:10px"><button class="sw ${D.cfg.sigOn?'on':''}" data-act="sigOn" aria-label="اعتماد التواقيع"></button> اعتماد التواقيع والختم في المطبوعات</label>
@@ -636,7 +646,8 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anth
 async function instUI(){const card=$('#instCard');let st='unavailable';try{st=await DESK?.install?.state()||'unavailable'}catch{}
  if(st==='unavailable'&&PWA)st='available';
  const inApp=!!DESK?.window;D._inst=st;
- if($('#homeInst')){$('#homeInst').hidden=st==='unavailable'||inApp;$('#homeInst').textContent=st==='installed'?'فتح تطبيق سطح المكتب':'تثبيت على سطح المكتب'}
+ const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,web=!DESK&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname),mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+ if($('#homeInst')){if(web&&!sa){$('#homeInst').hidden=false;$('#homeInst').textContent=mob?'📲 ثبّت التطبيق على جوالك':'تثبيت التطبيق على الجهاز'}else{$('#homeInst').hidden=st==='unavailable'||inApp;$('#homeInst').textContent=st==='installed'?'فتح تطبيق سطح المكتب':'تثبيت على سطح المكتب'}}
  if(!card)return;card.hidden=false;const t=$('#instTxt'),b=$('#instBtn');
  if(inApp){t.textContent='تعمل الآن كتطبيق مثبّت على سطح المكتب.';b.hidden=true}
  else if(st==='available'&&PWA&&!DESK?.install){t.textContent='ثبّت الأداة كتطبيق على جهازك يعمل بدون إنترنت.';b.hidden=false;b.textContent='تثبيت على سطح المكتب'}
@@ -644,7 +655,10 @@ async function instUI(){const card=$('#instCard');let st='unavailable';try{st=aw
  else if(st==='installed'){t.textContent='التطبيق مثبّت على هذا الجهاز.';b.hidden=!DESK.install.open;b.textContent='فتح التطبيق'}
  else if(matchMedia('(display-mode: standalone)').matches){t.textContent='تعمل الآن كتطبيق مثبّت.';b.hidden=true}
  else{t.textContent='من رابط GitHub: افتح الأداة في Chrome أو Edge واختر «تثبيت التطبيق» من شريط العنوان، وعلى الآيفون: مشاركة ← إضافة إلى الشاشة الرئيسية. ومن تطبيق Claude لسطح المكتب: «Install as app».';b.hidden=true}}
-ACT.install=async()=>{if(PWA&&!DESK?.install){PWA.prompt();try{await PWA.userChoice}catch{}PWA=null;instUI();return}try{const st=D._inst==='installed'&&DESK.install.open?await DESK.install.open():await DESK.install.request();if(st==='installed')toast('تم التثبيت');instUI()}catch{toast('تعذّر التثبيت هنا')}};
+ACT.install=async()=>{if(PWA&&!DESK?.install){PWA.prompt();try{await PWA.userChoice}catch{}PWA=null;instUI();return}
+ if(!DESK?.install){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);sheet(`<h3>تثبيت التطبيق على ${ios?'الآيفون':'الجوال'}</h3><p class="sub">يعمل بعدها من الشاشة الرئيسية كتطبيق مستقل وبدون إنترنت.</p>
+ ${ios?`<ol style="line-height:2.1;padding-inline-start:20px;margin:0"><li>افتح الموقع في متصفح <b>Safari</b></li><li>اضغط زر المشاركة <b>⬆︎</b> أسفل الشاشة</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>اضغط <b>«إضافة»</b></li></ol>`:`<ol style="line-height:2.1;padding-inline-start:20px;margin:0"><li>افتح الموقع في متصفح <b>Chrome</b></li><li>اضغط قائمة <b>⋮</b> أعلى الشاشة</li><li>اختر <b>«تثبيت التطبيق»</b> أو «إضافة إلى الشاشة الرئيسية»</li><li>اضغط <b>«تثبيت»</b></li></ol>`}
+ <button class="btn p w" data-act="close" style="margin-top:14px">تم</button>`);return}try{const st=D._inst==='installed'&&DESK.install.open?await DESK.install.open():await DESK.install.request();if(st==='installed')toast('تم التثبيت');instUI()}catch{toast('تعذّر التثبيت هنا')}};
 
 /* ===== النوافذ ===== */
 function sheet(h){$('#sheet').innerHTML=h;$('#mod').classList.add('on')}
@@ -677,7 +691,7 @@ tbody tr:nth-child(even) td{background:#f6f8f9}td b{color:#111}
 .ls26 td{height:6.3mm;padding:.6mm 2mm}
 .pf{position:absolute;bottom:5mm;inset-inline:10mm;display:flex;justify-content:space-between;font-size:9.5px;color:#7a8594;border-top:.6px solid #d5dbe1;padding-top:1.2mm}
 @media print{body{background:#fff}}`;
-function doc(title,body,css='',acc=0,auto=false){const [a,b]=TH[acc]||TH[0];const cssStr=x=>String(x||'').replace(/[\\"\n]/g,' ');css+=`@page{@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:9px Tajawal,sans-serif;color:#7a8594}@bottom-right{content:"${cssStr(D.cfg.school)} — ${cssStr(title)}";font:9px Tajawal,sans-serif;color:#7a8594}}`;const parts=body.split('</section>'),n=parts.length-1;body=parts.map((x,i)=>i<n?x+`<div class="pf"><span>${esc(D.cfg.school||'')} — ${esc(title)}</span><span>صفحة ${i+1} من ${n}</span></div></section>`:x).join('');return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><style>:root{--a:${a};--b:${b}}${BASE}${css}</style></head><body>${body||'<p style="padding:40px;text-align:center">لا توجد بيانات كافية لهذا النموذج</p>'}${auto?'<script>addEventListener("load",()=>setTimeout(()=>print(),800))<\/script>':''}</body></html>`}
+function doc(title,body,css='',acc=0,auto=false){const [a,b]=TH[acc]||TH[0];const cssStr=x=>String(x||'').replace(/[\\"\n]/g,' ');css+=`@page{@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:9px Tajawal,sans-serif;color:#7a8594}@bottom-right{content:"${cssStr(D.cfg.school)} — ${cssStr(title)}";font:9px Tajawal,sans-serif;color:#7a8594}}`;const parts=body.split('</section>'),n=parts.length-1;body=parts.map((x,i)=>i<n?x+`<div class="pf"><span>${esc(D.cfg.school||'')} — ${esc(title)}</span><span>صفحة ${i+1} من ${n}</span></div></section>`:x).join('');if(useAr()){body=body.replace(/>([^<]*[0-9][^<]*)</g,(m,t)=>'>'+toAr(t)+'<');css=css.replace(/counter\(page\)/g,'counter(page, arabic-indic)').replace(/counter\(pages\)/g,'counter(pages, arabic-indic)')}return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(toAr(title))}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><style>:root{--a:${a};--b:${b}}${BASE}${css}</style></head><body>${body||'<p style="padding:40px;text-align:center">لا توجد بيانات كافية لهذا النموذج</p>'}${auto?'<script>addEventListener("load",()=>setTimeout(()=>print(),800))<\/script>':''}</body></html>`}
 
 let PK='',psel=null;
 const PT={cards:'بطاقات الجلوس',kroki:'كروكي اللجان',lists:'كشوف الأسماء',covers:'أغلفة اللجان',receipt:'كشف استلام الملاحظين أوراق الإجابة',obs:'كشف أسماء الملاحظين اليومي',table:'جدول الاختبارات',qhand:'نماذج تسليم واستلام الأسئلة',env:'محضر فتح مظاريف الأسئلة',ansrec:'كشف استلام أوراق الإجابة من اللجان',follow:'متابعة سير أوراق الاختبارات',bind:'أغلفة ملفات الكنترول والمظاريف'};
