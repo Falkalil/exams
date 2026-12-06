@@ -496,7 +496,7 @@ ACT.obsAuto=()=>{const days=obsDays(),T=D.teachers.filter(t=>!(D.obsEx||[]).incl
  days.forEach(d=>{const pi=D.tab.days.indexOf(d);for(let p=0;p<d.p;p++){const used=new Set();D.coms.forEach((c,ci)=>{const a=[];for(let s=0;s<D.obs.per;s++){
   const pick=[...T].sort((x,y)=>cnt[x]-cnt[y]||((T.indexOf(x)-rot+T.length)%T.length)-((T.indexOf(y)-rot+T.length)%T.length)).find(t=>!used.has(t));
   if(pick){used.add(pick);cnt[pick]++;a.push(pick)}}D.obs.asg[`${pi}-${p}-${ci}`]=a});rot++}});
- save();render();toast('تم التوزيع بالتساوي')};
+ save();render();const need=D.coms.length*D.obs.per;toast(T.length<need?`تم التوزيع — تنبيه: يلزم ${need} ${W().t} لكل فترة والمتاح ${T.length}`:'تم التوزيع بالتساوي')};
 
 /* ===== جدول الاختبارات ===== */
 function buildDays(n){const t=D.tab;if(!t.start)return;const out=[];let d=new Date(t.start+'T12:00');
@@ -659,22 +659,25 @@ function hdr(title,sub=''){const c=D.cfg;return `<div class="hd"><div class="r">
 const sig=()=>{const c=D.cfg,f=c.tch==='f',on=c.sigOn,S=D.sig;
  const blk=(t,n,img,stamp)=>`<div class="sb"><b>${t}</b><span>${esc(n)||'.....................'}</span><div class="sgi">${on&&img?`<img src="${esc(img)}" alt="">`:'التوقيع: ..........'}${on&&stamp?`<img class="stp" src="${esc(stamp)}" alt="">`:''}</div></div>`;
  return `<div class="sig">${blk((f?'وكيلة':'وكيل')+' المدرسة'+(c.control?'':' — رئيس'+(f?'ة':'')+' الكنترول'),c.deputy||c.control,S.deputy)}${c.control&&c.deputy&&c.control!==c.deputy?blk('رئيس'+(f?'ة':'')+' الكنترول',c.control,null):''}${blk((f?'مديرة':'مدير')+' المدرسة',c.principal,S.principal,S.stamp)}</div>`};
-const BASE=`@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Tajawal,Tahoma,sans-serif;color:#1a2230;background:#e9ecea;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:13px}
-.pg{width:210mm;height:297mm;padding:9mm 11mm 12mm;margin:6mm auto;background:#fff;page-break-after:always;break-after:page;overflow:hidden;position:relative;display:flex;flex-direction:column}.pg.ls{width:297mm;height:210mm;page:ls}@page ls{size:A4 landscape;margin:0}
+const BASE=`@page{size:A4;margin:10mm 10mm 13mm}*{box-sizing:border-box}body{margin:0;font-family:Tajawal,Tahoma,sans-serif;color:#1a2230;background:#e9ecea;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:13px}
+.pg{position:relative;display:flex;flex-direction:column;break-after:page;page-break-after:always}.pg:last-of-type{break-after:auto}
+@media screen{.pg{width:210mm;min-height:297mm;padding:10mm 10mm 16mm;margin:6mm auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}}
+@media print{.pg{min-height:272mm}.pf{display:none!important}}
 .hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4mm;font-size:12px;line-height:1.65;color:#1a2230;padding-bottom:2.5mm;border-bottom:3px double var(--a)}
 .hd .r,.hd .l span{text-align:center}.hd .r b,.hd .r{font-weight:700}.hd .r>span{display:block;font-weight:400}.hd .c{color:var(--a);text-align:center}.hd .c img{max-height:22mm;max-width:46mm;display:block;margin:auto}
 .hd .l{display:flex;align-items:center;justify-content:flex-end;gap:3mm;text-align:center}.hd .l img{max-height:19mm;max-width:28mm}.hd .l span{font-weight:700}
 .tt{align-self:center;text-align:center;font-size:17px;font-weight:800;margin:4mm auto 1.5mm;color:var(--a);background:var(--b);border:1.5px solid var(--a);border-radius:3mm;padding:1.5mm 9mm;max-width:92%;line-height:1.5}
 .tt:empty{display:none}.ts{text-align:center;font-size:12.5px;color:#4a5566;margin-bottom:2.5mm}
 table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #9aa5b1;padding:1.2mm 2mm;text-align:center;height:7.2mm;line-height:1.35}
-th{background:var(--a);color:#fff;font-weight:700;font-size:12px;border-color:var(--a)}td.r{text-align:center}tr{break-inside:avoid}
+th{background:var(--a);color:#fff;font-weight:700;font-size:12px;border-color:var(--a)}td.r{text-align:center}tr{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}
 tbody tr:nth-child(even) td{background:#f6f8f9}td b{color:#111}
-.sig{display:flex;justify-content:space-around;margin-top:auto;padding-top:4mm;font-size:12.5px;line-height:1.75;text-align:center}.sb{display:flex;flex-direction:column;align-items:center;min-width:58mm}.sb>b{color:var(--a)}.sgi{position:relative;height:17mm;display:flex;align-items:center;justify-content:center;color:#666}.sgi img{max-height:17mm;max-width:50mm}.sgi .stp{position:absolute;right:-24mm;top:-6mm;max-height:26mm;max-width:26mm;opacity:.85}
+.sig{display:flex;justify-content:space-around;margin-top:auto;padding-top:6mm;break-inside:avoid;page-break-inside:avoid;font-size:12.5px;line-height:1.75;text-align:center}.sb{display:flex;flex-direction:column;align-items:center;min-width:58mm}.sb>b{color:var(--a)}.sgi{position:relative;height:17mm;display:flex;align-items:center;justify-content:center;color:#666}.sgi img{max-height:17mm;max-width:50mm}.sgi .stp{position:absolute;right:-24mm;top:-6mm;max-height:26mm;max-width:26mm;opacity:.85}
 .box{display:flex;gap:3mm;margin:2.5mm 0 3mm}.box div{flex:1;background:var(--b);border-radius:2.5mm;padding:1.8mm;text-align:center;font-size:11.5px;color:#4a5566;border-inline-start:3px solid var(--a)}.box b{display:block;font-size:16px;color:var(--a);line-height:1.3}
 .ls .sig{padding-top:2mm;font-size:11.5px;line-height:1.5}.ls .sgi{height:11mm}.ls .sgi img{max-height:11mm}.ls .tt{margin:2.5mm auto 1.5mm}
-.pf{position:absolute;bottom:4.5mm;inset-inline:11mm;display:flex;justify-content:space-between;font-size:9.5px;color:#7a8594;border-top:.6px solid #d5dbe1;padding-top:1.2mm}
-@media print{body{background:#fff}.pg{margin:0}}`;
-function doc(title,body,css='',acc=0,auto=false){const [a,b]=TH[acc]||TH[0];const parts=body.split('</section>'),n=parts.length-1;body=parts.map((x,i)=>i<n?x+`<div class="pf"><span>${esc(D.cfg.school||'')} — ${esc(title)}</span><span>صفحة ${i+1} من ${n}</span></div></section>`:x).join('');return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><style>:root{--a:${a};--b:${b}}${BASE}${css}</style></head><body>${body||'<p style="padding:40px;text-align:center">لا توجد بيانات كافية لهذا النموذج</p>'}${auto?'<script>addEventListener("load",()=>setTimeout(()=>print(),800))<\/script>':''}</body></html>`}
+.ls26 td{height:6.3mm;padding:.6mm 2mm}
+.pf{position:absolute;bottom:5mm;inset-inline:10mm;display:flex;justify-content:space-between;font-size:9.5px;color:#7a8594;border-top:.6px solid #d5dbe1;padding-top:1.2mm}
+@media print{body{background:#fff}}`;
+function doc(title,body,css='',acc=0,auto=false){const [a,b]=TH[acc]||TH[0];const cssStr=x=>String(x||'').replace(/[\\"\n]/g,' ');css+=`@page{@bottom-left{content:"صفحة " counter(page) " من " counter(pages);font:9px Tajawal,sans-serif;color:#7a8594}@bottom-right{content:"${cssStr(D.cfg.school)} — ${cssStr(title)}";font:9px Tajawal,sans-serif;color:#7a8594}}`;const parts=body.split('</section>'),n=parts.length-1;body=parts.map((x,i)=>i<n?x+`<div class="pf"><span>${esc(D.cfg.school||'')} — ${esc(title)}</span><span>صفحة ${i+1} من ${n}</span></div></section>`:x).join('');return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"><style>:root{--a:${a};--b:${b}}${BASE}${css}</style></head><body>${body||'<p style="padding:40px;text-align:center">لا توجد بيانات كافية لهذا النموذج</p>'}${auto?'<script>addEventListener("load",()=>setTimeout(()=>print(),800))<\/script>':''}</body></html>`}
 
 let PK='',psel=null;
 const PT={cards:'بطاقات الجلوس',kroki:'كروكي اللجان',lists:'كشوف الأسماء',covers:'أغلفة اللجان',receipt:'كشف استلام الملاحظين أوراق الإجابة',obs:'كشف أسماء الملاحظين اليومي',table:'جدول الاختبارات',qhand:'نماذج تسليم واستلام الأسئلة',env:'محضر فتح مظاريف الأسئلة',ansrec:'كشف استلام أوراق الإجابة من اللجان',follow:'متابعة سير أوراق الاختبارات',bind:'أغلفة ملفات الكنترول والمظاريف'};
@@ -719,7 +722,7 @@ function build(auto){
    return `<div class="sk k" style="--c:${c}"><div class="h"><span>${esc(D.cfg.school)}</span><span>${cname(s.c)}</span></div><div class="no">${esc(s.seat)}</div><div class="nm">${esc(s.name)}</div><div class="g">${esc(s.gn)}${s.cls?' · '+esc(s.cls):''}</div></div>`};
   body=pages.map(pg=>`<section class="pg lab"><div class="grid" style="grid-template-columns:repeat(${cl},1fr);grid-template-rows:repeat(${rw},1fr)">${pg.map(card).join('')}</div></section>`).join('');
   const big=rw>=8?26:rw>=6?32:40;
-  css=`.lab{padding:7mm}.grid{display:grid;gap:3.5mm;flex:1}.sk{border:1.6px solid var(--c);border-radius:3mm;overflow:hidden;display:flex;flex-direction:column;font-size:11px}
+  css=`.lab{padding:4mm}.grid{display:grid;gap:3.5mm;height:262mm}.sk{border:1.6px solid var(--c);border-radius:3mm;overflow:hidden;display:flex;flex-direction:column;font-size:11px}
   .sk .h{display:flex;justify-content:space-between;background:var(--c);color:#fff;padding:1mm 2.5mm;font-size:9.5px;font-weight:700}
   .sk.t table{flex:1}.sk.t th,.sk.t td{border:0;border-bottom:1px solid #e1e6e3;height:auto;padding:0.6mm 2mm}.sk.t th{width:26%;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);font-size:10px}.sk.t .no{font-size:${big-10}px;font-weight:800;color:var(--c)}.sk.t .nm{font-weight:800;font-size:12px}
   .sk.k{align-items:center;text-align:center}.sk.k .h{width:100%}.sk.k .no{font-size:${big}px;font-weight:800;color:var(--c);line-height:1;margin:auto 0 1mm}.sk.k .nm{font-size:13px;font-weight:800}.sk.k .g{color:#555;margin-bottom:auto}
@@ -730,13 +733,13 @@ function build(auto){
    return `<section class="pg">${hdr('كروكي '+cname(c.i),esc(D.cfg.exam))}<div class="box"><div>عدد ${w.sts}<b>${st.length}</b></div><div>أرقام الجلوس<b>${range(st)}</b></div><div>المقر<b>${esc(c.place)||'—'}</b></div><div>المقاس<b>${c.cols} × ${c.rows}</b></div></div>
    <div class="room"><span class="dr ${c.door}">الباب</span><div class="bo">السبورة</div><div class="ds" style="grid-template-columns:repeat(${c.cols},1fr);grid-template-rows:repeat(${c.rows},1fr)">${c.cells.map(id=>{const s=id&&m[id];return s?`<div class="dk" style="--c:${gcol(s.gi)}"><b>${esc(s.seat)}</b><span>${esc(s.name)}</span><small>${esc(s.gn)}${s.cls?' · '+esc(s.cls):''}</small></div>`:'<div class="dk e">فارغة</div>'}).join('')}</div>
    <div class="tb">طاولة ${w.ob}</div></div><div class="lg">${gs.map(gi=>`<span><i style="background:${gcol(gi)}"></i>${esc(D.grades[gi]?.name)} (${st.filter(s=>s.gi===gi).length})</span>`).join('')}</div>${sig()}</section>`}).join('');
-  css=`.room{flex:1;max-height:190mm;border:2px solid #9aa8a1;border-radius:3mm;padding:7mm 5mm 4mm;position:relative;display:flex;flex-direction:column;margin-top:3mm}.bo{background:#1f3a5f;color:#fff;text-align:center;font-weight:800;margin:0 22% 4mm;border-radius:1mm;padding:1mm}
+  css=`.room{height:150mm;border:2px solid #9aa8a1;border-radius:3mm;padding:7mm 5mm 4mm;position:relative;display:flex;flex-direction:column;margin-top:3mm}.bo{background:#1f3a5f;color:#fff;text-align:center;font-weight:800;margin:0 22% 4mm;border-radius:1mm;padding:1mm}
   .dr{position:absolute;top:-3mm;background:#c98a12;color:#fff;font-weight:800;padding:0 4mm;border-radius:1mm}.dr.fr{right:5mm}.dr.fl{left:5mm}.dr.br,.dr.bl{top:auto;bottom:-3mm}.dr.br{right:5mm}.dr.bl{left:5mm}
   .ds{display:grid;gap:2.5mm;flex:1}.dk{border:1.6px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:2mm;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:1.2mm;font-size:12px;line-height:1.35;overflow:hidden}.dk b{font-size:19px;color:var(--c)}.dk span{font-weight:700}.dk small{color:#555;font-size:10px}.dk.e{border:1px dashed #aaa;background:#fff;color:#999}
   .tb{align-self:flex-end;border:1px solid #9aa8a1;border-radius:1mm;padding:1mm 5mm;margin-top:3mm;font-size:10px}.lg{display:flex;gap:5mm;justify-content:center;margin-top:2mm;font-size:11px}.lg i{display:inline-block;width:3mm;height:3mm;border-radius:.6mm;margin-left:1mm}`;
  }
  if(PK==='lists'){
-  const lc=D.print.listCol,pd=pDays(),PR=24;
+  const lc=D.print.listCol,pd=pDays(),PR=26;
   body=cs.map(c=>{const st=c.cells.filter(Boolean).map(id=>m[id]).filter(Boolean).sort((a,b)=>a.seat-b.seat);
    const dn=pd.length?pd:[{date:''},{date:''},{date:''},{date:''},{date:''}];
    const ex=lc==='sig'?`<th style="width:20%">التوقيع</th>`:lc==='days'?dn.map(d=>`<th style="width:7.5%;font-size:10px">${d.date?esc(wd(d.date)):'.....'}</th>`).join(''):'';
@@ -745,7 +748,7 @@ function build(auto){
    return pages.map((pgS,pi)=>{const rows=pgS.map((s,k)=>`<tr><td>${pi*PR+k+1}</td><td><b>${esc(s.seat)}</b></td><td class="r">${esc(s.name)}</td><td>${esc(s.gn)}</td><td>${esc(s.cls)}</td>${ec}</tr>`);
     while(rows.length<PR)rows.push(`<tr><td></td><td></td><td></td><td></td><td></td>${ec}</tr>`);
     return `<section class="pg">${hdr('كشف أسماء '+w.sts+' — '+cname(c.i),esc(D.cfg.exam))}<div class="box"><div>عدد ${w.sts}<b>${st.length}</b></div><div>أرقام الجلوس<b>${range(st)}</b></div><div>المقر<b>${esc(c.place)||'—'}</b></div></div>
-   <table><thead><tr><th style="width:6%">م</th><th style="width:12%">رقم الجلوس</th><th>اسم ${w.st}</th><th style="width:14%">الصف</th><th style="width:8%">الفصل</th>${ex}</tr></thead><tbody>${rows.join('')}</tbody></table>${sig()}</section>`}).join('')}).join('');
+   <table class="ls26"><thead><tr><th style="width:6%">م</th><th style="width:12%">رقم الجلوس</th><th>اسم ${w.st}</th><th style="width:14%">الصف</th><th style="width:8%">الفصل</th>${ex}</tr></thead><tbody>${rows.join('')}</tbody></table>${sig()}</section>`}).join('')}).join('');
  }
  if(PK==='covers'){
   body=cs.map(c=>{const st=c.cells.filter(Boolean).map(id=>m[id]).filter(Boolean);const gs=[...new Set(st.map(s=>s.gi))].sort();
@@ -754,7 +757,7 @@ function build(auto){
   css=`.cv{text-align:center}.big{font-size:52px;font-weight:800;color:var(--a);margin-top:16mm}.num{width:62mm;height:62mm;border:4mm solid var(--a);border-radius:50%;margin:8mm auto;display:grid;place-items:center;font-size:120px;font-weight:800;line-height:1}.pl{font-size:22px;font-weight:700;color:#555;margin-bottom:6mm}.ct{width:80%;margin:6mm auto 0;font-size:15px}.ct td,.ct th{height:10mm}`;
  }
  if(PK==='receipt'){
-  const pd=pDays(),PR=26;
+  const pd=pDays(),PR=24;
   body=cs.map(c=>{const st=c.cells.filter(Boolean).map(id=>m[id]).filter(Boolean).sort((a,b)=>a.seat-b.seat);
    const rows=pd.flatMap(d=>Array.from({length:d.p},(_,p)=>({d,p})));
    const right=`<table><thead><tr><th style="width:21%">اليوم</th><th style="width:9%">ف</th><th style="width:12%">حضور</th><th style="width:12%">غياب</th><th>${w.ob}</th><th style="width:15%">توقيع</th></tr></thead><tbody>${(rows.length?rows:Array(8).fill(null)).map(r=>`<tr style="height:11.5mm"><td><b>${r?esc(wd(r.d.date)):''}</b>${r?`<br><small style="white-space:nowrap">${esc(hj(r.d.date).replace(' هـ',''))}</small>`:''}</td><td>${r?(r.p+1):''}</td><td></td><td></td><td style="font-size:10px">${r?esc((D.obs.asg[`${r.d.di}-${r.p}-${c.i}`]||[]).filter(Boolean).join('، ')):''}</td><td></td></tr>`).join('')}</tbody></table>
@@ -804,9 +807,9 @@ function build(auto){
  }
  if(PK==='bind'){const cv=D.print.cover;acc=+cv.theme;
   body=cv.titles.map(t=>`<section class="pg ${cv.orient==='l'?'ls':''} bd d${cv.design}"><div class="in">${hdr('')}<div class="mid"><div class="lb">${esc(t)}</div><div class="yr">${esc(D.cfg.exam)}<br>العام الدراسي ${esc(D.cfg.year)}هـ — الفصل ${esc(D.cfg.sem)}</div></div><div class="ft">${esc(D.cfg.school)}</div></div></section>`).join('');
-  css=`.bd .in{flex:1;display:flex;flex-direction:column}.bd .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8mm}.bd .lb{font-size:40px;font-weight:800;color:var(--a);line-height:1.3;max-width:85%}.bd .yr{font-size:16px;color:#444;line-height:1.8}.bd .ft{text-align:center;font-weight:800;color:var(--a);font-size:15px}.bd .tt{display:none}
+  css=`.bd .in{min-height:262mm;display:flex;flex-direction:column}.bd .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8mm}.bd .lb{font-size:40px;font-weight:800;color:var(--a);line-height:1.3;max-width:85%}.bd .yr{font-size:16px;color:#444;line-height:1.8}.bd .ft{text-align:center;font-weight:800;color:var(--a);font-size:15px}.bd .tt{display:none}
   .d0 .in{border:3mm double var(--a);outline:1mm solid var(--a);outline-offset:2.5mm;padding:8mm;margin:4mm}
-  .d1{border-right:22mm solid var(--a)}.d1 .lb{border-bottom:2mm solid var(--a);padding-bottom:4mm}
+  .d1 .in{border-right:18mm solid var(--a);padding-right:6mm}.d1 .lb{border-bottom:2mm solid var(--a);padding-bottom:4mm}
   .d2 .mid{background:var(--b);border:1.5mm solid var(--a);border-radius:6mm;margin:12mm 14mm;padding:10mm}`;
  }
  return doc(PT[PK],body,css,acc,auto);
