@@ -51,8 +51,8 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;strok
 .c1{background:var(--teal)}.c2{background:var(--blue)}.c3{background:var(--green)}.c4{background:#c89b2c}
 @media(max-width:560px){.flow .dot{width:48px;height:48px;font-size:22px}.flow::before{top:24px}.flow small{display:none}.flow span{font-size:12.5px}}
 
-.wrap{display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:18px;padding:0 16px 16px;max-width:1240px;margin:-40px auto 0;position:relative;z-index:2}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.wrap{display:block;padding:0 16px 16px;max-width:1240px;margin:-40px auto 0;position:relative;z-index:2}
+
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 6px 18px rgba(21,68,90,.08);border-top:5px solid var(--c,var(--teal))}
 .card.k1{--c:var(--teal)}.card.k2{--c:var(--blue)}.card.k3{--c:var(--green)}.card.k4{--c:#c89b2c}
 .card h2{font-size:18px;margin:0 0 12px;color:var(--navy);display:flex;align-items:center;gap:10px}
@@ -98,7 +98,13 @@ input:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-visibl
 #pv{display:flex;justify-content:center;overflow:auto;padding:12px;background:#dfe8eb;border-radius:14px;min-height:400px}
 #pvScale{position:relative;overflow:hidden;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 [hidden]{display:none!important}
-@media(min-width:901px){main .card.k4{position:sticky;top:12px}}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;align-items:end}
+.fgrid .f2{grid-column:span 2}
+@media(max-width:520px){.fgrid .f2{grid-column:auto}}
+#secList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+#secList .sec-item{margin:0}
+.k3 .opts{display:flex;flex-wrap:wrap;gap:4px 24px}
+.k2 .drop{max-width:760px;margin-inline:auto}
 .msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:8px;display:none}
 .msg.ok{display:block;background:#e7f7ef;color:#05744a}
 .msg.err{display:block;background:#fdecec;color:#9b1c1c}
@@ -189,22 +195,18 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
 <aside>
   <div class="card k1">
     <h2><span class="n"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M12 9v.01"/></svg></span><span>بيانات المدرسة والاختبار<small>الخطوة الأولى</small></span></h2>
-    <label>الإدارة العامة للتعليم</label>
-    <input type="text" id="f_admin" value="الإدارة العامة للتعليم بمحافظة جدة">
-    <label>المدرسة</label>
-    <input type="text" id="f_school" placeholder="اسم المدرسة">
-    <label for="f_stage">المرحلة</label><select id="f_stage"><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option></select>
-    <div class="row">
+    <div class="fgrid">
+      <div class="f2"><label for="f_admin">الإدارة العامة للتعليم</label><input type="text" id="f_admin" value="الإدارة العامة للتعليم بمحافظة جدة"></div>
+      <div class="f2"><label for="f_school">المدرسة</label><input type="text" id="f_school" placeholder="اسم المدرسة"></div>
+      <div><label for="f_stage">المرحلة</label><select id="f_stage"><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option></select></div>
       <div id="subjSelBox"><label for="f_subjSel">المادة</label><select id="f_subjSel"><option value="">— اختر المادة —</option><option value="العلوم" data-c="74">العلوم</option><option value="لغتي" data-c="157">لغتي</option><option value="الرياضيات" data-c="16">الرياضيات</option><option value="اللغة الإنجليزية" data-c="14">اللغة الإنجليزية</option><option value="__other">مادة أخرى…</option></select></div>
       <div id="otherSubj" hidden><label for="f_subject">اسم المادة</label><input type="text" id="f_subject" placeholder="اكتب اسم المادة"></div>
       <div><label for="f_code">رمز المادة</label><input type="text" id="f_code" inputmode="numeric" placeholder="يظهر تلقائيًا"></div>
+      <div><label>&nbsp;</label><div class="chk" style="margin-top:12px"><input type="checkbox" id="f_showCode" checked><label for="f_showCode" style="margin:0">إظهار باركود المادة</label></div></div>
+      <div class="f2"><label for="f_title">عنوان الاختبار</label><input type="text" id="f_title" value="اختبار نهاية الفصل الدراسي الأول لعام 1448هـ"></div>
+      <div><label for="f_logo">شعار الوزارة (اختياري)</label><input type="file" id="f_logo" accept="image/*"><img id="logoPrev" class="logo-prev" alt="" hidden></div>
+      <div><div id="codePrev" class="codeprev" hidden></div></div>
     </div>
-    <div class="chk"><input type="checkbox" id="f_showCode" checked><label for="f_showCode" style="margin:0">إظهار باركود رمز المادة على الورقة</label></div>
-    <div id="codePrev" class="codeprev" hidden></div>
-    <label>عنوان الاختبار</label>
-    <input type="text" id="f_title" value="اختبار نهاية الفصل الدراسي الأول لعام 1448هـ">
-    <label>شعار الوزارة (اختياري — صورة PNG/JPG)</label>
-    <input type="file" id="f_logo" accept="image/*"><img id="logoPrev" class="logo-prev" alt="" hidden>
     <div class="hint">الشعار يُحفظ في متصفحك ويظهر أعلى كل ورقة.</div>
   </div>
 
@@ -220,12 +222,12 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
     <div id="filters" style="display:none">
       <label>الصفوف</label><div class="chips" id="gradeChips"></div>
       <label>الفصول</label><div class="chips" id="classChips"></div>
-      <div class="row" style="margin-top:6px">
+      <div class="fgrid" style="margin-top:6px">
         <div><label>الترتيب</label><select id="f_sort"><option value="file">كما في الملف</option><option value="name">أبجديًا بالاسم</option><option value="id">برقم الهوية</option></select></div>
         <div><label>رقم الجلوس</label><select id="f_seat"><option value="none">يُترك فارغًا</option><option value="seq">ترقيم تسلسلي</option></select></div>
+        <div id="seatStartBox" style="display:none"><label>يبدأ الترقيم من</label><input type="number" id="f_seatStart" value="1" min="1"></div>
+        <div><label>ملفات PDF</label><select id="f_split"><option value="class">ملف مستقل لكل فصل</option><option value="one">ملف واحد لكل المختارين</option></select></div>
       </div>
-      <label>ملفات PDF</label><select id="f_split"><option value="class">ملف مستقل لكل فصل</option><option value="one">ملف واحد لكل المختارين</option></select>
-      <div id="seatStartBox" style="display:none"><label>يبدأ الترقيم من</label><input type="number" id="f_seatStart" value="1" min="1"></div>
       <div class="stat"><span><b id="cnt">0</b>طالبًا مختارًا</span><span><b id="pages">0</b>ورقة إجابة</span></div>
     </div>
   </div>
@@ -233,11 +235,11 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
   <div class="card k3">
     <h2><span class="n"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="5" cy="18" r="1.8"/><path d="M10 6h10M10 12h10M10 18h10"/></svg></span><span>أسئلة الاختبار<small>الخطوة الثالثة</small></span></h2>
     <label>لغة الورقة</label>
-    <div class="seg" id="langSeg"><button data-l="ar" class="on">عربي (أ ب ج د)</button><button data-l="en">English (A B C D)</button></div>
+    <div class="seg" id="langSeg" style="max-width:520px"><button data-l="ar" class="on">عربي (أ ب ج د)</button><button data-l="en">English (A B C D)</button></div>
     <div id="secList" style="margin-top:10px"></div>
-    <div class="chk"><input type="checkbox" id="f_marks" checked><label for="f_marks" style="margin:0">علامات زوايا سوداء (لأجهزة التصحيح الآلي)</label></div>
+    <div class="opts"><div class="chk"><input type="checkbox" id="f_marks" checked><label for="f_marks" style="margin:0">علامات زوايا سوداء (لأجهزة التصحيح الآلي)</label></div>
     <div class="chk"><input type="checkbox" id="f_barcode" checked><label for="f_barcode" style="margin:0">باركود رقم الهوية</label></div>
-    <div class="chk"><input type="checkbox" id="f_sign" checked><label for="f_sign" style="margin:0">خانة الدرجة وتوقيع المصحح أسفل الورقة</label></div>
+    <div class="chk"><input type="checkbox" id="f_sign" checked><label for="f_sign" style="margin:0">خانة الدرجة وتوقيع المصحح أسفل الورقة</label></div></div>
   </div>
 </aside>
 
