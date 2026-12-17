@@ -711,6 +711,7 @@ const sig=()=>{const c=D.cfg,f=c.tch==='f',on=c.sigOn,S=D.sig;
  return `<div class="sig">${blk((f?'وكيلة':'وكيل')+' المدرسة'+(c.control?'':' — رئيس'+(f?'ة':'')+' الكنترول'),c.deputy||c.control,S.deputy)}${c.control&&c.deputy&&c.control!==c.deputy?blk('رئيس'+(f?'ة':'')+' الكنترول',c.control,null):''}${blk((f?'مديرة':'مدير')+' المدرسة',c.principal,S.principal,S.stamp)}</div>`};
 const BASE=`@page{size:A4;margin:10mm 10mm 13mm}*{box-sizing:border-box}body{margin:0;font-family:Tajawal,Tahoma,sans-serif;color:#1a2230;background:#e9ecea;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:13px}
 .pg{position:relative;display:flex;flex-direction:column;break-after:page;page-break-after:always}.pg:last-of-type{break-after:auto}
+.pg.ls{page:land}@page land{size:A4 landscape;margin:10mm 10mm 13mm}@media screen{.pg.ls{width:297mm;min-height:210mm}}@media print{.pg.ls{min-height:185mm}}
 @media screen{.pg{width:210mm;min-height:297mm;padding:10mm 10mm 16mm;margin:6mm auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}}
 @media print{.pg{min-height:272mm}.pf{display:none!important}}
 .hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4mm;font-size:12px;line-height:1.65;color:#1a2230;padding-bottom:2.5mm;border-bottom:3px double var(--a)}
@@ -736,6 +737,7 @@ ACT.pr=b=>{PK=b.dataset.k;if(!psel)psel=new Set(D.coms.map(c=>c.id));printSheet(
 function printSheet(){
  const p=D.print,com=['cards','kroki','lists','covers','receipt'].includes(PK);let o='';
  if(PK==='cards')o=`<label>شكل البطاقة</label>${seg('print.cardStyle',[['table','جدول'],['card','بطاقة'],['strip','شريط جانبي']])}<label style="margin-top:8px">اللون</label>${seg('print.cardColor',[['grade','حسب الصف'],['0','أخضر'],['1','كحلي'],['4','أزرق']])}<label style="margin-top:8px">عدد الأعمدة</label>${seg('print.cardCols',[[2,'عمودان'],[3,'ثلاثة أعمدة']])}<label style="margin-top:8px">الصفوف في الصفحة</label>${seg('print.cardRows',[[4,'٤'],[5,'٥'],[6,'٦'],[7,'٧'],[8,'٨']])}<p class="note">${(+D.print.cardCols||2)*(+D.print.cardRows||5)} ملصقًا في كل ورقة A4</p>`;
+ if(PK==='covers'){if(!D.print.coverBg)D.print.coverBg='none';if(D.print.coverBg!=='none')loadBG(D.print.coverBg);o=`<label>الخلفية</label>${seg('print.coverBg',[['none','بدون خلفية'],['p','اعتزاز — طولي'],['l','اعتزاز — عرضي']])}${D.print.coverBg!=='none'?'<p class="note">تُطبع الصفحة بلا هوامش وبخلفية كاملة. فعّل «رسومات الخلفية» في نافذة الطباعة.</p>':''}`}
  if(PK==='lists')o=`<label>أعمدة إضافية</label>${seg('print.listCol',[['sig','توقيع'],['days','حضور الأيام'],['none','بدون']])}`;
  if(PK==='bind')o=`<label>اتجاه الورقة</label>${seg('print.cover.orient',[['p','طولي'],['l','عرضي']])}<label style="margin-top:8px">التصميم</label>${seg('print.cover.design',[[0,'إطار مزخرف'],[1,'شريط جانبي'],[2,'بطاقة مركزية']])}<label style="margin-top:8px">اللون</label><div class="chips">${TH.map((t,i)=>`<button class="chip ${p.cover.theme==i?'on':''}" data-act="set" data-k="print.cover.theme" data-v="${i}">${t[2]}</button>`).join('')}</div>
  <label style="margin-top:8px">العناوين <button class="btn" style="min-height:30px;padding:2px 10px;font-size:13px" data-act="bindAll">تحديد الكل</button></label><div class="chips">${BINDT.map(t=>`<button class="chip ${p.cover.titles.includes(t)?'on':''}" data-act="bindT" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
@@ -758,6 +760,9 @@ ACT.pDl=async()=>{const html=build(true),name=PT[PK].replace(/\s+/g,'-')+'.html'
  try{const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch{}
  try{const f=$('#pvf');f.hidden=false;f.srcdoc=build(false);f.onload=()=>{try{f.contentWindow.print()}catch{}f.onload=null}}catch{}};
 
+const BGF={p:'bg/eatizaz-p.jpg',l:'bg/eatizaz-l.jpg'},BG={};
+function loadBG(k){if(BG[k]||!BGF[k])return;BG[k]=new URL(BGF[k],location.href).href;fetch(BGF[k]).then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)})).then(d=>{BG[k]=d}).catch(()=>{})}
+try{if(D?.print?.coverBg&&D.print.coverBg!=='none')loadBG(D.print.coverBg)}catch{}
 function build(auto){
  const w=W(),m=SM(),cs=D.coms.map((c,i)=>({...c,i})).filter(c=>psel?.has(c.id)),days=obsDays();
  const pDays=()=>D.tab.days.map((d,di)=>({...d,di})).filter(d=>d.on);
@@ -804,6 +809,33 @@ function build(auto){
   body=cs.map(c=>{const st=c.cells.filter(Boolean).map(id=>m[id]).filter(Boolean);const gs=[...new Set(st.map(s=>s.gi))].sort();
    return `<section class="pg cv">${hdr(D.cfg.exam||'الاختبارات')}<div class="big">${cname(c.i)}</div><div class="num">${c.i+1}</div>${c.place?`<div class="pl">${esc(c.place)}</div>`:''}
    <table class="ct"><thead><tr><th>الصف</th><th>عدد ${w.sts}</th><th>من رقم</th><th>إلى رقم</th></tr></thead><tbody>${gs.map(gi=>{const s=st.filter(x=>x.gi===gi).map(x=>x.seat).sort((a,b)=>a-b);return `<tr><td>${esc(D.grades[gi]?.name)}</td><td>${s.length}</td><td>${s[0]}</td><td>${s[s.length-1]}</td></tr>`}).join('')}<tr><th>المجموع</th><th>${st.length}</th><th colspan="2"></th></tr></tbody></table>${sig()}</section>`}).join('');
+  const bgk=D.print.coverBg;if(bgk==='p'||bgk==='l'){loadBG(bgk);const src=BG[bgk];
+   body=cs.map(c=>{const st=c.cells.filter(Boolean).map(id=>m[id]).filter(Boolean);const gs=[...new Set(st.map(s=>s.gi))].sort();
+    const rows=gs.map(gi=>{const s=st.filter(x=>x.gi===gi).map(x=>x.seat).sort((a,b)=>a-b);return `<tr><td>${esc(D.grades[gi]?.name)}</td><td>${s.length}</td><td>${s[0]}</td><td>${s[s.length-1]}</td></tr>`}).join('');
+    return `<section class="pg cvb ${bgk==='l'?'ls':''} ${gs.length>3?'many':''}">${bgk==='p'?'<div class="bgl"></div>':''}<div class="bgi"></div>
+    <div class="bc"><div class="sc">${esc(D.cfg.school||'')}${D.cfg.exam?` · ${esc(D.cfg.exam)}`:''}</div>
+    <div class="hd2"><div class="nm2">${c.i+1}</div><div><div class="big2">${cname(c.i)}</div>${c.place?`<div class="pl2">${esc(c.place)}</div>`:''}</div></div>
+    <table class="ct2"><thead><tr><th>الصف</th><th>عدد ${w.sts}</th><th>من رقم</th><th>إلى رقم</th></tr></thead><tbody>${rows}<tr class="tot"><th>المجموع</th><th>${st.length}</th><th colspan="2"></th></tr></tbody></table></div></section>`}).join('');
+   css=`:root{--bgimg:url('${src}')}.cvb{padding:0!important;overflow:hidden;background:#0d5257!important;page:bleed}.cvb.ls{page:bleedl}.cvb .pf{display:none!important}
+   @page bleed{size:A4 portrait;margin:0}@page bleedl{size:A4 landscape;margin:0}
+   .cvb{width:210mm;height:297mm;min-height:0!important}.cvb.ls{width:297mm;height:210mm}
+   .cvb .bgl{position:absolute;inset:-12mm;background-image:var(--bgimg);background-size:cover;background-position:center;filter:blur(9px) brightness(.9)}
+   .cvb .bgi{position:absolute;inset:0;background-image:var(--bgimg);background-repeat:no-repeat;background-position:center;background-size:auto 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+   .cvb.ls .bgi{background-size:cover;-webkit-mask-image:none;mask-image:none}
+   .cvb .bc{position:absolute;left:11%;right:11%;top:41%;background:rgba(255,255,255,.93);border-radius:6mm;padding:4.5mm 6mm 5mm;box-shadow:0 3mm 10mm rgba(0,30,30,.35);border-top:1.6mm solid #c9ced1;text-align:center;color:#0c4d4f}
+   .cvb.ls .bc{left:26.5%;right:28.5%;top:15%;padding:7mm 8mm}
+   .cvb .sc{font-size:12.5px;font-weight:700;color:#4b6a6b;margin-bottom:3mm}
+   .cvb .hd2{display:flex;align-items:center;justify-content:center;gap:6mm;margin-bottom:3.5mm}
+   .cvb .nm2{flex:none;width:30mm;height:30mm;border-radius:50%;background:linear-gradient(160deg,#127173,#0b4f52);color:#fff;display:grid;place-items:center;font-size:70px;font-weight:800;line-height:1;box-shadow:inset 0 0 0 1.4mm rgba(255,255,255,.55),0 0 0 1mm #c9ced1}
+   .cvb.ls .nm2{width:40mm;height:40mm;font-size:96px}
+   .cvb .big2{font-size:38px;font-weight:800;line-height:1.15}.cvb.ls .big2{font-size:46px}
+   .cvb .pl2{font-size:17px;font-weight:700;color:#557374;margin-top:1mm}
+   .cvb .ct2{width:100%;font-size:13.5px;border-collapse:separate;border-spacing:0;border-radius:3mm;overflow:hidden;border:1px solid #b9cfcf}
+   .cvb .ct2 th,.cvb .ct2 td{height:7.5mm;padding:.5mm 1.5mm;border:0;border-bottom:1px solid #d5e3e3}.cvb .ct2 thead th{background:#0f6466!important;color:#fff}.cvb .ct2 .tot th{background:#e6f0f0!important;color:#0c4d4f}
+   .cvb.ls .ct2{font-size:15px}.cvb.ls .ct2 th,.cvb.ls .ct2 td{height:9mm}
+   .cvb.many .ct2{font-size:11.5px}.cvb.many .ct2 th,.cvb.many .ct2 td{height:5.6mm}.cvb.many .nm2{width:24mm;height:24mm;font-size:54px}.cvb.many .big2{font-size:30px}
+   @media screen{.cvb{margin:6mm auto}}`;
+  }else
   css=`.cv{text-align:center}.big{font-size:52px;font-weight:800;color:var(--a);margin-top:16mm}.num{width:62mm;height:62mm;border:4mm solid var(--a);border-radius:50%;margin:8mm auto;display:grid;place-items:center;font-size:120px;font-weight:800;line-height:1}.pl{font-size:22px;font-weight:700;color:#555;margin-bottom:6mm}.ct{width:80%;margin:6mm auto 0;font-size:15px}.ct td,.ct th{height:10mm}`;
  }
  if(PK==='receipt'){
@@ -857,7 +889,7 @@ function build(auto){
  }
  if(PK==='bind'){const cv=D.print.cover;acc=+cv.theme;
   body=cv.titles.map(t=>`<section class="pg ${cv.orient==='l'?'ls':''} bd d${cv.design}"><div class="in">${hdr('')}<div class="mid"><div class="lb">${esc(t)}</div><div class="yr">${esc(D.cfg.exam)}<br>العام الدراسي ${esc(D.cfg.year)}هـ — الفصل ${esc(D.cfg.sem)}</div></div><div class="ft">${esc(D.cfg.school)}</div></div></section>`).join('');
-  css=`.bd .in{min-height:262mm;display:flex;flex-direction:column}.bd .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8mm}.bd .lb{font-size:40px;font-weight:800;color:var(--a);line-height:1.3;max-width:85%}.bd .yr{font-size:16px;color:#444;line-height:1.8}.bd .ft{text-align:center;font-weight:800;color:var(--a);font-size:15px}.bd .tt{display:none}
+  css=`.bd.ls .in{min-height:182mm!important}.bd .in{min-height:262mm;display:flex;flex-direction:column}.bd .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8mm}.bd .lb{font-size:40px;font-weight:800;color:var(--a);line-height:1.3;max-width:85%}.bd .yr{font-size:16px;color:#444;line-height:1.8}.bd .ft{text-align:center;font-weight:800;color:var(--a);font-size:15px}.bd .tt{display:none}
   .d0 .in{border:3mm double var(--a);outline:1mm solid var(--a);outline-offset:2.5mm;padding:8mm;margin:4mm}
   .d1 .in{border-right:18mm solid var(--a);padding-right:6mm}.d1 .lb{border-bottom:2mm solid var(--a);padding-bottom:4mm}
   .d2 .mid{background:var(--b);border:1.5mm solid var(--a);border-radius:6mm;margin:12mm 14mm;padding:10mm}`;
