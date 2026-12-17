@@ -103,6 +103,11 @@ input:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-visibl
 @media(max-width:520px){.fgrid .f2{grid-column:auto}}
 #secList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 #secList .sec-item{margin:0}
+.sec-add{border:2px dashed var(--green);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px;background:#f4fbf8}
+.sec-add b{color:var(--green);font-size:15px}
+.sec-add label{margin:2px 0 0}
+.sec-add .btn{background:var(--green);justify-content:center;margin-top:6px}
+.sec-head .mv.del{color:#b42318;background:#fdeeee}
 .k3 .opts{display:flex;flex-wrap:wrap;gap:4px 24px}
 .k2 .drop{max-width:760px;margin-inline:auto}
 .msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:8px;display:none}
@@ -286,7 +291,7 @@ const DEF_SECTIONS=[
 const SEC_NAME={mcq:'الاختيار من متعدد',tf:'الصواب والخطأ',match:'المزاوجة',comp:'الإكمال (يصححه المعلم)',essay:'المقالي (خاص بالمعلم)',prac:'العملي (خاص بالمعلم)'};
 const SEC_EN={mcq:'Multiple Choice',tf:'True / False',match:'Matching',comp:'Completion',essay:'Essay (teacher only)',prac:'Practical (teacher only)'};
 const SEC_IC={mcq:'ABC',tf:'✓✗',match:'⇄',comp:'1/0',essay:'✎',prac:'⚙'};
-const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
+const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
 const GRADES=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','الأول','الثاني','الثالث','الأول','الثاني','الثالث'];
 const AR_L=['أ','ب','ج','د','هـ','و','ز','ح','ط','ي'], EN_L=['A','B','C','D','E','F','G','H','I','J'];
 
@@ -332,15 +337,25 @@ function renderSecList(){
     if(s.t==='mcq') body+=`<div><label>عدد البدائل</label><select data-k="opt">${[2,3,4,5].map(v=>`<option ${v==s.opt?'selected':''}>${v}</option>`).join('')}</select></div>`;
     if(s.t==='match') body+=`<div><label>عدد الخيارات</label><input type="number" min="2" max="10" data-k="opt" value="${s.opt}"></div>`;
     if(s.t==='essay'||s.t==='prac') body+=`<div><label>الدرجة القصوى</label><input type="number" min="1" max="15" data-k="max" value="${s.max}"></div><div><label style="margin-top:4px">&nbsp;</label><span class="chk" style="margin:0"><input type="checkbox" data-k="q" ${s.q?'checked':''}>أرباع الدرجة</span></div>`;
-    d.innerHTML=`<div class="sec-head"><input type="checkbox" data-k="on" ${s.on?'checked':''} aria-label="تفعيل"><span class="tic">${SEC_IC[s.t]}</span><b>${SEC_NAME[s.t]}</b><button class="mv" data-m="-1" title="أعلى">▲</button><button class="mv" data-m="1" title="أسفل">▼</button></div><div class="sec-body">${body}</div>`;
+    d.innerHTML=`<div class="sec-head"><input type="checkbox" data-k="on" ${s.on?'checked':''} aria-label="تفعيل"><span class="tic">${SEC_IC[s.t]}</span><b>${SEC_NAME[s.t]}</b><button class="mv" data-m="-1" title="أعلى">▲</button><button class="mv" data-m="1" title="أسفل">▼</button><button class="mv del" title="حذف السؤال" aria-label="حذف السؤال">✕</button></div><div class="sec-body">${body}</div>`;
     d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{
       const k=el.dataset.k; let v=el.type==='checkbox'?el.checked:+el.value;
       if(k==='n'||k==='opt'||k==='max'){const mx=+el.max||99,mn=+el.min||1; if(!v) return; v=Math.max(mn,Math.min(mx,v));}
       s[k]=v; if(k==='on') d.classList.toggle('off',!v); save(); refresh();
     }));
     d.querySelectorAll('.mv').forEach(b=>b.onclick=()=>{const j=i+ +b.dataset.m; if(j<0||j>=S.sections.length)return; [S.sections[i],S.sections[j]]=[S.sections[j],S.sections[i]]; save(); renderSecList(); refresh();});
+    d.querySelector('.del').onclick=()=>{S.sections.splice(i,1); save(); renderSecList(); refresh();};
     box.appendChild(d);
   });
+  const add=document.createElement('div'); add.className='sec-add';
+  add.innerHTML=`<b>إضافة سؤال</b><label for="newType">نوع السؤال</label><select id="newType">${Object.keys(SEC_NAME).map(t=>`<option value="${t}">${SEC_NAME[t]}</option>`).join('')}</select><button class="btn" id="addSec" type="button">＋ إضافة</button>`;
+  add.querySelector('#addSec').onclick=()=>{
+    if(S.sections.length>=12){modal('الحد الأقصى 12 سؤالًا في الورقة.');return;}
+    const t=$('newType').value, def=DEF_SECTIONS.find(x=>x.t===t);
+    S.sections.push(Object.assign(JSON.parse(JSON.stringify(def)),{on:true})); save(); renderSecList(); refresh();
+    const items=$('secList').querySelectorAll('.sec-item'); items[items.length-1].scrollIntoView({block:'nearest',behavior:'smooth'});
+  };
+  box.appendChild(add);
 }
 
 /* ---------- قراءة ملف الطلاب ---------- */
