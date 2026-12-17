@@ -96,7 +96,9 @@ input:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-visibl
 .preview-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .preview-bar .sp{flex:1}
 #pv{display:flex;justify-content:center;overflow:auto;padding:12px;background:#dfe8eb;border-radius:14px;min-height:400px}
-#pvScale{transform-origin:top center}
+#pvScale{position:relative;overflow:hidden;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+[hidden]{display:none!important}
+@media(min-width:901px){main .card.k4{position:sticky;top:12px}}
 .msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:8px;display:none}
 .msg.ok{display:block;background:#e7f7ef;color:#05744a}
 .msg.err{display:block;background:#fdecec;color:#9b1c1c}
@@ -155,7 +157,7 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
 .sec .st,.sec .st *{white-space:normal}
 .sec.tch .st{background:#fff}
 .sec .st small{font-weight:500;font-size:2.5mm;color:#000}
-.sec .bd{flex:1;display:flex;justify-content:space-evenly;align-items:center;gap:2mm;padding:1.4mm 1.6mm}
+.sec .bd{flex:1;display:flex;justify-content:space-evenly;align-items:flex-start;gap:2mm;padding:1.4mm 1.6mm}
 .sec .bd img{display:block;flex:none}
 .grp{display:flex;justify-content:space-evenly;align-items:flex-start;gap:2mm;width:100%}
 .foot-sheet{display:flex;justify-content:space-between;font-size:2.8mm;margin-top:auto;padding:2mm 2mm 0;border-top:.25mm solid #000}
@@ -559,7 +561,9 @@ function refresh(){
   applyK(box.querySelector('.sheet'),K,true);
   $('pvIdx').textContent=list.length?`${pvI+1} / ${list.length}`:'نموذج فارغ';
   const w=$('pv').clientWidth-20, pw=box.querySelector('.sheet').offsetWidth;
-  const sc=Math.min(1,w/pw); box.style.transform=`scale(${sc})`; box.style.height=(box.querySelector('.sheet').offsetHeight*sc)+'px';
+  const sh=box.querySelector('.sheet'), ph=sh.offsetHeight, sc=Math.min(1,w/pw);
+  sh.style.transformOrigin='top right'; sh.style.transform=`scale(${sc})`;
+  box.style.width=(pw*sc)+'px'; box.style.height=(ph*sc)+'px';
 }
 $('prevBtn').onclick=()=>{if(pvI>0){pvI--;refresh();}};
 $('nextBtn').onclick=()=>{if(pvI<selected().length-1){pvI++;refresh();}};
