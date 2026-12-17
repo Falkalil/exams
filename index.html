@@ -822,18 +822,21 @@ function build(auto){
    .cvb .bgl{position:absolute;inset:-12mm;background-image:var(--bgimg);background-size:cover;background-position:center;filter:blur(9px) brightness(.9)}
    .cvb .bgi{position:absolute;inset:0;background-image:var(--bgimg);background-repeat:no-repeat;background-position:center;background-size:auto 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
    .cvb.ls .bgi{background-size:cover;-webkit-mask-image:none;mask-image:none}
-   .cvb .bc{position:absolute;left:11%;right:11%;top:41%;background:rgba(255,255,255,.93);border-radius:6mm;padding:4.5mm 6mm 5mm;box-shadow:0 3mm 10mm rgba(0,30,30,.35);border-top:1.6mm solid #c9ced1;text-align:center;color:#0c4d4f}
+   .cvb .bc{position:absolute;left:11%;right:11%;top:41%;background:linear-gradient(180deg,rgba(6,58,60,.80) 0%,rgba(9,72,74,.55) 55%,rgba(10,80,80,.22) 100%);border-radius:6mm;padding:4.5mm 6mm 5mm;box-shadow:0 3mm 12mm rgba(0,20,20,.35);border:.35mm solid rgba(255,255,255,.45);border-top:1.4mm solid rgba(220,226,228,.9);text-align:center;color:#fff;text-shadow:0 .3mm 1.2mm rgba(0,0,0,.55)}
    .cvb.ls .bc{left:26.5%;right:28.5%;top:15%;padding:7mm 8mm}
-   .cvb .sc{font-size:12.5px;font-weight:700;color:#4b6a6b;margin-bottom:3mm}
+   .cvb .sc{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.88);margin-bottom:3mm}
    .cvb .hd2{display:flex;align-items:center;justify-content:center;gap:6mm;margin-bottom:3.5mm}
-   .cvb .nm2{flex:none;width:30mm;height:30mm;border-radius:50%;background:linear-gradient(160deg,#127173,#0b4f52);color:#fff;display:grid;place-items:center;font-size:70px;font-weight:800;line-height:1;box-shadow:inset 0 0 0 1.4mm rgba(255,255,255,.55),0 0 0 1mm #c9ced1}
+   .cvb .nm2{flex:none;width:30mm;height:30mm;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.06));color:#fff;display:grid;place-items:center;font-size:70px;font-weight:800;line-height:1;border:1.3mm solid rgba(255,255,255,.9);box-shadow:0 0 0 .8mm rgba(10,70,72,.5)}
    .cvb.ls .nm2{width:40mm;height:40mm;font-size:96px}
    .cvb .big2{font-size:38px;font-weight:800;line-height:1.15}.cvb.ls .big2{font-size:46px}
-   .cvb .pl2{font-size:17px;font-weight:700;color:#557374;margin-top:1mm}
-   .cvb .ct2{width:100%;font-size:13.5px;border-collapse:separate;border-spacing:0;border-radius:3mm;overflow:hidden;border:1px solid #b9cfcf}
-   .cvb .ct2 th,.cvb .ct2 td{height:7.5mm;padding:.5mm 1.5mm;border:0;border-bottom:1px solid #d5e3e3}.cvb .ct2 thead th{background:#0f6466!important;color:#fff}.cvb .ct2 .tot th{background:#e6f0f0!important;color:#0c4d4f}
-   .cvb.ls .ct2{font-size:15px}.cvb.ls .ct2 th,.cvb.ls .ct2 td{height:9mm}
-   .cvb.many .ct2{font-size:11.5px}.cvb.many .ct2 th,.cvb.many .ct2 td{height:5.6mm}.cvb.many .nm2{width:24mm;height:24mm;font-size:54px}.cvb.many .big2{font-size:30px}
+   .cvb .pl2{font-size:17px;font-weight:700;color:#d9efee;margin-top:1mm}
+   .cvb .ct2{width:100%;font-size:14px;border-collapse:separate;border-spacing:0;border-radius:3mm;overflow:hidden;border:.35mm solid rgba(255,255,255,.55);background:transparent!important}
+   .cvb .ct2 th,.cvb .ct2 td{height:7.5mm;padding:.5mm 1.5mm;border:0;border-bottom:.3mm solid rgba(255,255,255,.35);background:transparent!important;color:#fff;font-weight:800}
+   .cvb .ct2 tbody tr:last-child th{border-bottom:0}
+   .cvb .ct2 thead th{background:rgba(255,255,255,.22)!important;font-size:12.5px;letter-spacing:.2px}
+   .cvb .ct2 td{font-size:16px}.cvb .ct2 .tot th{background:rgba(255,255,255,.14)!important;font-size:15px}
+   .cvb.ls .ct2 td{font-size:18px}.cvb.ls .ct2 th,.cvb.ls .ct2 td{height:9mm}
+   .cvb.many .ct2 td{font-size:13px}.cvb.many .ct2 th,.cvb.many .ct2 td{height:5.6mm}.cvb.many .nm2{width:24mm;height:24mm;font-size:54px}.cvb.many .big2{font-size:30px}
    @media screen{.cvb{margin:6mm auto}}`;
   }else
   css=`.cv{text-align:center}.big{font-size:52px;font-weight:800;color:var(--a);margin-top:16mm}.num{width:62mm;height:62mm;border:4mm solid var(--a);border-radius:50%;margin:8mm auto;display:grid;place-items:center;font-size:120px;font-weight:800;line-height:1}.pl{font-size:22px;font-weight:700;color:#555;margin-bottom:6mm}.ct{width:80%;margin:6mm auto 0;font-size:15px}.ct td,.ct th{height:10mm}`;
