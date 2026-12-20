@@ -1,0 +1,20 @@
+{
+  "name": "مولّد أوراق الإجابة",
+  "short_name": "أوراق الإجابة",
+  "description": "ورقة إجابة لكل طالب باسمه وهويته وفصله من ملف نور، مع باركود الهوية ورمز المادة، وتنزيل PDF للطباعة والتصحيح الآلي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/exams/answer-sheets/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef4f5",
+  "theme_color": "#15445a",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

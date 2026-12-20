@@ -23,6 +23,14 @@
 <meta name="twitter:title" content="مولّد أوراق الإجابة — ورقة لكل طالب جاهزة للطباعة">
 <meta name="twitter:description" content="من ملف نور إلى أوراق إجابة PDF لكل فصل، مع باركود الهوية ورمز المادة.">
 <meta name="twitter:image" content="https://falkalil.github.io/exams/answer-sheets/og.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#15445a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أوراق الإجابة">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -659,7 +667,25 @@ $('pdfBtn').onclick=async()=>{
 const FRAMED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 if(FRAMED){$('printBtn').style.display='none';$('pvHint').textContent='اضغط «تنزيل PDF» لإنشاء أوراق الفصول المختارة — ملف مستقل لكل فصل أو ملف واحد — ثم اطبعها بمقاس A4 دون تصغير.';}
 syncSubj();
-/* التثبيت على سطح المكتب */
+/* التثبيت كتطبيق على الجوال والكمبيوتر (خارج Claude) */
+if(!FRAMED){
+  const b=$('instBtn');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+  if(!standalone){
+    let deferred=null;
+    addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;b.hidden=false;b.textContent='تثبيت التطبيق';});
+    addEventListener('appinstalled',()=>{b.hidden=true;deferred=null;});
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(ios){b.hidden=false;b.textContent='تثبيت على الجوال';}
+    b.onclick=async()=>{
+      if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')b.hidden=true;deferred=null;return;}
+      if(ios) modal('لتثبيت الأداة على الآيفون أو الآيباد: افتحها في Safari، اضغط زر المشاركة (المربع والسهم للأعلى)، ثم اختر «إضافة إلى الشاشة الرئيسية».');
+      else modal('من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+    };
+  }
+}
+/* التثبيت على سطح المكتب داخل Claude */
 (async()=>{
   const dk=window.claude&&window.claude.use?await window.claude.use('desktop').catch(()=>null):null; if(!dk) return;
   const b=$('instBtn');
