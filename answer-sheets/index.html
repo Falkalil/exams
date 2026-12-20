@@ -108,6 +108,10 @@ input:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-visibl
 [hidden]{display:none!important}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;align-items:end}
 .fgrid .f2{grid-column:span 2}
+.hdate{display:flex;gap:6px}
+.hdate select{flex:1}
+.hdate select#h_month{flex:2}
+.hdate .btn{flex:none;padding:8px 12px}
 @media(max-width:520px){.fgrid .f2{grid-column:auto}}
 #secList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 #secList .sec-item{margin:0}
@@ -216,6 +220,7 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
       <div id="otherSubj" hidden><label for="f_subject">اسم المادة</label><input type="text" id="f_subject" placeholder="اكتب اسم المادة"></div>
       <div><label for="f_code">رمز المادة</label><input type="text" id="f_code" inputmode="numeric" placeholder="يظهر تلقائيًا"></div>
       <div><label>&nbsp;</label><div class="chk" style="margin-top:12px"><input type="checkbox" id="f_showCode" checked><label for="f_showCode" style="margin:0">إظهار باركود المادة</label></div></div>
+      <div class="f2"><label>تاريخ الاختبار (هجري)</label><div class="hdate"><select id="h_day" aria-label="اليوم"></select><select id="h_month" aria-label="الشهر"></select><select id="h_year" aria-label="السنة"></select><button class="btn sec" type="button" id="h_today">اليوم</button><button class="btn sec" type="button" id="h_clear" title="ترك التاريخ فارغًا ليُكتب باليد">فارغ</button></div></div>
       <div class="f2"><label for="f_title">عنوان الاختبار</label><input type="text" id="f_title" value="اختبار نهاية الفصل الدراسي الأول لعام 1448هـ"></div>
       <div><label for="f_logo">شعار الوزارة (اختياري)</label><input type="file" id="f_logo" accept="image/*"><img id="logoPrev" class="logo-prev" alt="" hidden></div>
       <div><div id="codePrev" class="codeprev" hidden></div></div>
@@ -310,6 +315,21 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 let students=[], selGrades=new Set(), selClasses=new Set(), pvI=0;
 
 /* ---------- واجهة الإعدادات ---------- */
+const HMONTHS=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+function hijriToday(){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date());const g=t=>+f.find(x=>x.type===t).value;return {d:g('day'),m:g('month'),y:g('year')};}catch(e){return {d:1,m:1,y:1448};}}
+function hijriText(){if(!S.hd||!S.hm||!S.hy)return '';const z=n=>String(n).padStart(2,'0');return `${z(S.hd)}/${z(S.hm)}/${S.hy} هـ`;}
+function initHijri(){
+  const t=hijriToday();
+  if(S.hd===undefined){S.hd=t.d;S.hm=t.m;S.hy=t.y;}
+  $('h_day').innerHTML='<option value="">اليوم</option>'+Array.from({length:30},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+  $('h_month').innerHTML='<option value="">الشهر</option>'+HMONTHS.map((n,i)=>`<option value="${i+1}">${i+1} - ${n}</option>`).join('');
+  $('h_year').innerHTML='<option value="">السنة</option>'+Array.from({length:6},(_,i)=>t.y-1+i).map(y=>`<option value="${y}">${y}هـ</option>`).join('');
+  const put=()=>{$('h_day').value=S.hd||'';$('h_month').value=S.hm||'';$('h_year').value=S.hy||'';};
+  put();
+  [['h_day','hd'],['h_month','hm'],['h_year','hy']].forEach(([id,k])=>$(id).onchange=()=>{S[k]=+$(id).value||'';save();refresh();});
+  $('h_today').onclick=()=>{const n=hijriToday();S.hd=n.d;S.hm=n.m;S.hy=n.y;put();save();refresh();};
+  $('h_clear').onclick=()=>{S.hd=S.hm=S.hy='';put();save();refresh();};
+}
 const bind=[['f_admin','admin'],['f_school','school'],['f_subject','subject'],['f_code','code'],['f_stage','stage'],['f_title','title']];
 bind.forEach(([id,k])=>{const el=$(id); el.value=S[k]||el.value; el.addEventListener('input',()=>{S[k]=el.value;save();refresh();});});
 const SUBJ_CODES={'العلوم':'74','علوم':'74','لغتي':'157','الرياضيات':'16','رياضيات':'16','اللغة الإنجليزية':'14','الإنجليزية':'14','انجليزي':'14','إنجليزي':'14','اللغة الانجليزية':'14'};
@@ -548,7 +568,7 @@ function sheetHTML(st){
    </div>
    <div class="info">
     ${cell('اسم الطالب',nm,'nm',nfs)}${cell('السجل المدني',st?st.id:'','ltr')}${cell('المادة',S.subject)}${cell('رقم الجلوس',st?st.seat:'')}
-    ${cell('المرحلة',S.stage)}${cell('الصف',st?gradeLabel(st.grade):'')}${cell('الفصل',st?st.cls:'')}${cell('التاريخ','     /     /       ')}
+    ${cell('المرحلة',S.stage)}${cell('الصف',st?gradeLabel(st.grade):'')}${cell('الفصل',st?st.cls:'')}${cell('التاريخ',hijriText()||'     /     /       ','ltr')}
    </div>
    <div class="fit"><div class="secs">${body||'<div style="padding:20mm;color:#888;text-align:center">اختر نوعًا واحدًا على الأقل من الأسئلة</div>'}</div></div>
    ${S.sign?`<div class="foot-sheet"><span>الدرجة الكلية: ........ من ........</span><span>المصحح: ....................</span><span>المراجع: ....................</span></div>`:''}
@@ -666,6 +686,7 @@ $('pdfBtn').onclick=async()=>{
 
 const FRAMED=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 if(FRAMED){$('printBtn').style.display='none';$('pvHint').textContent='اضغط «تنزيل PDF» لإنشاء أوراق الفصول المختارة — ملف مستقل لكل فصل أو ملف واحد — ثم اطبعها بمقاس A4 دون تصغير.';}
+initHijri();
 syncSubj();
 /* التثبيت كتطبيق على الجوال والكمبيوتر (خارج Claude) */
 if(!FRAMED){
