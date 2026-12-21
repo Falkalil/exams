@@ -120,6 +120,7 @@ textarea{min-height:130px;line-height:1.7;resize:vertical}
 .pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--ln);border-radius:99px;padding:6px 12px;min-height:40px;background:var(--bg);font-size:14px;font-weight:700;color:var(--mut)}
+.oin{min-height:42px;margin:2px 0}.oin.dup{border-color:var(--red)!important;background:var(--redb)!important}
 .chip.ex.on{background:var(--redb);border-color:var(--red);color:var(--red);text-decoration:line-through}.chip.ex.on::before{content:''}
 .chip.on{background:var(--lav);border-color:color-mix(in srgb,var(--ac) 45%,transparent);color:light-dark(#13203a,#f6c25e)}.chip.on::before{content:'✓ ';font-size:12px}
 .sw{width:50px;height:30px;border-radius:99px;border:0;background:var(--ln);position:relative;flex:none}
@@ -508,6 +509,7 @@ function prints(){
 
 /* ===== الملاحظون ===== */
 function obsDays(){return D.tab.days.filter(d=>d.on)}
+let oDay=0,oPer=0;
 function rObs(){
  const w=W(),days=obsDays(),o=D.obs,k=D.coms.length;
  let h=`<div class="card"><h2><span class="n">1</span>${w.ts} المتاحون للملاحظة</h2><p class="sub">اسم في كل سطر (${D.teachers.length})، أو ارفعهم من ملف Excel</p><div class="row" style="margin-bottom:8px"><label class="btn p" style="margin:0;color:#fff">رفع ملف Excel<input type="file" id="tchX" accept=".xlsx,.xls,.csv" hidden></label><button class="btn" data-act="tplT">⤓ نموذج الملف</button></div><textarea id="tch">${esc(D.teachers.join('\n'))}</textarea></div>
@@ -517,14 +519,28 @@ function rObs(){
  ${k?'':`<p class="note">وزّع ${w.sts} على اللجان أولًا.</p>`}<p class="note">أيام الاختبار والفترات تؤخذ من «جدول الاختبارات» (${days.length} أيام).</p>${days.length?'':`<button class="btn" data-act="go" data-v="tab">إعداد جدول الاختبارات</button>`}</div>`;
  if(days.length&&k){
   const cnt={};Object.values(o.asg).flat().forEach(n=>n&&(cnt[n]=(cnt[n]||0)+1));
-  h+=`<div class="card"><h2><span class="n">3</span>أسماء ${w.obs}</h2><p class="sub">اضغط أي اسم لتغييره</p>`+days.map((d,di)=>{const pi=D.tab.days.indexOf(d);return `<div style="margin:10px 0"><b>${esc(wd(d.date))}</b> <span class="note">${esc(hj(d.date))}</span>`+
-   Array.from({length:d.p},(_,p)=>`<div class="note" style="color:var(--ac);font-weight:700;margin-top:6px">${PER[p]}</div>`+D.coms.map((c,ci)=>{const a=o.asg[`${pi}-${p}-${ci}`]||[];return `<div class="sr"><span class="seat" style="background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)">${ci+1}</span><span class="nm">${Array.from({length:o.per},(_,s)=>`<select data-act2="asg" data-v="${pi}-${p}-${ci}-${s}" style="margin:2px 0;min-height:40px"><option value="">—</option>${D.teachers.filter(t=>a[s]===t||!(D.obsEx||[]).includes(t)).map(t=>`<option ${a[s]===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`).join('')}</span></div>`}).join('')).join('')+'</div>'}).join('')+
+  oDay=Math.min(oDay,days.length-1);const dd=days[oDay],pi=D.tab.days.indexOf(dd);oPer=Math.min(oPer,dd.p-1);
+  const used={};D.coms.forEach((c,ci)=>(o.asg[`${pi}-${oPer}-${ci}`]||[]).forEach(n=>n&&(used[n]=(used[n]||0)+1)));
+  const avail=D.teachers.filter(t=>!(D.obsEx||[]).includes(t));
+  h+=`<div class="card"><h2><span class="n">3</span>إدخال ${w.obs} في اللجان</h2><p class="sub">اختر اليوم والفترة، ثم اكتب أو اختر اسم ${w.ob} لكل لجنة. يمكن البدء بالتوزيع التلقائي ثم التعديل يدويًا.</p>
+  <datalist id="tchL">${avail.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+  <label>اليوم</label><div class="chips" style="margin-bottom:8px">${days.map((d,i)=>{const P=D.tab.days.indexOf(d),f=D.coms.every((c,ci)=>Array.from({length:d.p},(_,p)=>(o.asg[`${P}-${p}-${ci}`]||[]).filter(Boolean).length>=o.per).every(Boolean));return `<button class="chip ${i===oDay?'on':''}" data-act="oDay" data-v="${i}">${esc(wd(d.date))}${f?' ✔':''}</button>`}).join('')}</div>
+  ${dd.p>1?`<label>الفترة</label>${`<div class="seg" style="margin-bottom:8px">${Array.from({length:dd.p},(_,p)=>`<button class="${p===oPer?'on':''}" data-act="oPer" data-v="${p}">${PER[p]}</button>`).join('')}</div>`}`:''}
+  <p class="note" style="margin:0 0 6px">${esc(wd(dd.date))} ${esc(hj(dd.date))} — ${PER[oPer]}</p>
+  ${D.coms.map((c,ci)=>{const a=o.asg[`${pi}-${oPer}-${ci}`]||[];return `<div class="sr" style="align-items:flex-start"><span class="seat" style="flex-direction:column;line-height:1.1;height:auto;min-height:44px;padding:4px"><b>${ci+1}</b><small style="font-size:9px;font-weight:500">${esc(c.place||'')}</small></span><span class="nm">${Array.from({length:o.per},(_,s)=>{const v=a[s]||'',dup=v&&used[v]>1;return `<input list="tchL" class="oin${dup?' dup':''}" data-oasg="${pi}-${oPer}-${ci}-${s}" value="${esc(v)}" placeholder="${w.ob} ${o.per>1?s+1:''}" autocomplete="off">${dup?`<small style="color:var(--red);font-size:12px">مكرر في نفس الفترة</small>`:''}`}).join('')}</span></div>`}).join('')}
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="oCopy">نسخ هذه الفترة لبقية الأيام</button><button class="btn" data-act="oClrDay">مسح هذه الفترة</button><button class="btn d" data-act="oClrAll">مسح الكل</button></div></div>`+
   `</div><div class="card"><h2>عدد مرات الملاحظة</h2>${D.teachers.map(t=>`<div class="step" style="min-height:36px"><span>${esc(t)}</span>${(D.obsEx||[]).includes(t)?'<span class="pill pl a">مستثنى</span>':`<span class="pill" style="background:var(--ambb);color:var(--amb)">${cnt[t]||0}</span>`}</div>`).join('')}</div>`;
  }
  $('#oBody').innerHTML=h;
  $('#tchX').onchange=e=>readT(e.target.files[0]);
  $('#tch').onchange=e=>{D.teachers=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save();render()};
 }
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.oasg===undefined)return;const [d,p,c,sl]=t.dataset.oasg.split('-');const k=`${d}-${p}-${c}`;const v=t.value.trim();(D.obs.asg[k]||=[])[+sl]=v;if(v&&!D.teachers.includes(v)){D.teachers.push(v);toast('أُضيف «'+v+'» إلى قائمة '+W().ts)}save();const y=scrollY;render();scrollTo(0,y)});
+ACT.oDay=b=>{oDay=+b.dataset.v;oPer=0;const y=scrollY;render();scrollTo(0,y)};
+ACT.oPer=b=>{oPer=+b.dataset.v;const y=scrollY;render();scrollTo(0,y)};
+ACT.oCopy=()=>{const days=obsDays(),dd=days[oDay],pi=D.tab.days.indexOf(dd);days.forEach(d=>{const P=D.tab.days.indexOf(d);if(P===pi)return;for(let p=0;p<d.p;p++)D.coms.forEach((c,ci)=>{D.obs.asg[`${P}-${p}-${ci}`]=[...(D.obs.asg[`${pi}-${oPer}-${ci}`]||[])]})});save();render();toast('تم النسخ لبقية الأيام والفترات')};
+ACT.oClrDay=()=>{const dd=obsDays()[oDay],pi=D.tab.days.indexOf(dd);D.coms.forEach((c,ci)=>delete D.obs.asg[`${pi}-${oPer}-${ci}`]);save();render();toast('تم مسح الفترة')};
+ACT.oClrAll=()=>confirmBox('مسح كل أسماء الملاحظين من جميع الأيام؟',()=>{D.obs.asg={};save();render()});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.act2==='asg'){const [d,p,c,s]=t.dataset.v.split('-');const k=`${d}-${p}-${c}`;(D.obs.asg[k]||=[])[+s]=t.value;save();if(cur==='obs')render()}});
 async function readT(f){if(!f)return;try{await loadX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const r=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
  const h=Math.max(0,r.findIndex(x=>x.some(c=>/اسم/.test(c))));const hd=r[h]||[];let ni=hd.findIndex(c=>/اسم/.test(clean(c)));
