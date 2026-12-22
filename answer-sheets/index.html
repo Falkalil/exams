@@ -152,7 +152,7 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
 .mark{position:absolute;width:4.5mm;height:4.5mm;background:#000}
 .mark.tl{top:3.5mm;left:3.5mm}.mark.tr{top:3.5mm;right:3.5mm}.mark.bl{bottom:3.5mm;left:3.5mm}.mark.br{bottom:3.5mm;right:3.5mm}
 .no-marks .mark{display:none}
-.hd{display:grid;grid-template-columns:1fr 1fr 1.05fr;align-items:center;gap:3mm;padding-bottom:2.2mm;border-bottom:.5mm solid #000}
+.hd{display:grid;grid-template-columns:1fr .85fr 1.3fr;align-items:center;gap:3mm;padding-bottom:2.2mm;border-bottom:.5mm solid #000}
 .hd .gov{font-size:3mm;line-height:1.6;font-weight:700}
 .hd .mid{text-align:center}
 .hd .mid img{max-height:14mm;max-width:42mm;display:block;margin:0 auto 1.2mm}
@@ -479,16 +479,18 @@ function barsImg(bits, mod, H, cls){
 }
 function barcode(txt){
   const d=String(txt).replace(/\D/g,''); if(!d) return '';
-  const v=[105], even=d.length%2?d.slice(0,-1):d;
-  for(let i=0;i<even.length;i+=2) v.push(+even.slice(i,i+2));
-  if(d.length%2){v.push(100);v.push(d.charCodeAt(d.length-1)-32);}
-  let sum=v[0]; for(let i=1;i<v.length;i++) sum+=v[i]*i; v.push(sum%103);
-  return barsImg(v.map(x=>C128[x]).join('')+'1100011101011',.423,14);
+  return barcode39(d,.33,14);
 }
 const C39={'0':'101001101101','1':'110100101011','2':'101100101011','3':'110110010101','4':'101001101011','5':'110100110101','6':'101100110101','7':'101001011011','8':'110100101101','9':'101100101101','*':'100101101101'};
-function barcode39(txt){
+// Code 39 بنسبة عريض:رفيع = 3:1 (أوضح للماسحات)
+function c39bits(d){
+  const raw=('*'+d+'*').split('').map(c=>C39[c]).join('0'); let out='';
+  for(let i=0;i<raw.length;){let j=i;while(j<raw.length&&raw[j]===raw[i])j++; out+=raw[i].repeat((j-i)===2?3:1); i=j;}
+  return out;
+}
+function barcode39(txt,mod,H){
   const d=String(txt).replace(/\D/g,''); if(!d) return '';
-  return barsImg(('*'+d+'*').split('').map(c=>C39[c]).join('0'),.38,9);
+  return barsImg(c39bits(d),mod||.3,H||9);
 }
 
 const P=5.0, R=1.55, NUMW=6, HDR=4.2;   // مم
