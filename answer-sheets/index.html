@@ -162,7 +162,7 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
 .hd .bc{direction:ltr;text-align:center;background:#fff}
 .hd .bc img{display:block;image-rendering:pixelated}
 .hd .bc div{font-family:Arial,sans-serif;font-size:2.7mm;letter-spacing:.5mm;margin-top:.6mm}
-.info{display:grid;grid-template-columns:1.9fr 1.55fr 1fr .95fr;border:.35mm solid #000;margin:3.5mm 0 0;font-size:3.1mm}
+.info{display:grid;grid-template-columns:1.75fr 1.5fr 1fr 1.25fr;border:.35mm solid #000;margin:3.5mm 0 0;font-size:3.1mm}
 .info>div{padding:2.3mm 2.6mm;border-inline-start:.25mm solid #000;border-top:.25mm solid #000;display:flex;align-items:baseline;gap:2mm}
 .info>div:nth-child(4n+1){border-inline-start:0}
 .info>div:nth-child(-n+4){border-top:0}
@@ -171,6 +171,10 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
 .info b{font-weight:800;font-size:3.7mm;min-width:0}
 .info b.nm{white-space:normal;line-height:1.25;overflow-wrap:anywhere}
 .info small{flex:none}
+.info b.hd8{display:inline-flex;direction:rtl;align-items:baseline;gap:.8mm;font-size:3.4mm;white-space:nowrap;font-family:Arial,sans-serif}
+.info b.hd8 span{unicode-bidi:isolate;direction:ltr}
+.info b.hd8 i{font-style:normal;font-weight:400}
+.info b.hd8 em{font-style:normal;font-family:Tajawal,Arial,sans-serif;margin-inline-start:.6mm}
 .info .ltr{direction:ltr;letter-spacing:.15mm;font-size:3.4mm;font-family:Arial,sans-serif}
 .secs{display:flex;flex-direction:column;gap:3.2mm;margin-top:3.5mm}
 .srow{display:flex;gap:2.6mm;align-items:stretch}
@@ -318,6 +322,11 @@ let students=[], selGrades=new Set(), selClasses=new Set(), pvI=0;
 const HMONTHS=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 function hijriToday(){try{const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date());const g=t=>+f.find(x=>x.type===t).value;return {d:g('day'),m:g('month'),y:g('year')};}catch(e){return {d:1,m:1,y:1448};}}
 function hijriText(){if(!S.hd||!S.hm||!S.hy)return '';const z=n=>String(n).padStart(2,'0');return `${z(S.hd)}/${z(S.hm)}/${S.hy} هـ`;}
+function hijriHTML(){
+  const z=n=>String(n).padStart(2,'0'), sp=t=>`<span>${t}</span>`;
+  if(!S.hd||!S.hm||!S.hy) return sp('&nbsp;&nbsp;&nbsp;')+'<i>/</i>'+sp('&nbsp;&nbsp;&nbsp;')+'<i>/</i>'+sp('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;')+'<em>هـ</em>';
+  return sp(z(S.hd))+'<i>/</i>'+sp(z(S.hm))+'<i>/</i>'+sp(S.hy)+'<em>هـ</em>';
+}
 function initHijri(){
   const t=hijriToday();
   if(S.hd===undefined){S.hd=t.d;S.hm=t.m;S.hy=t.y;}
@@ -570,7 +579,7 @@ function sheetHTML(st){
    </div>
    <div class="info">
     ${cell('اسم الطالب',nm,'nm',nfs)}${cell('السجل المدني',st?st.id:'','ltr')}${cell('المادة',S.subject)}${cell('رقم الجلوس',st?st.seat:'')}
-    ${cell('المرحلة',S.stage)}${cell('الصف',st?gradeLabel(st.grade):'')}${cell('الفصل',st?st.cls:'')}${cell('التاريخ',hijriText()||'     /     /       ','ltr')}
+    ${cell('المرحلة',S.stage)}${cell('الصف',st?gradeLabel(st.grade):'')}${cell('الفصل',st?st.cls:'')}<div><small>التاريخ:</small><b class="hd8">${hijriHTML()}</b></div>
    </div>
    <div class="fit"><div class="secs">${body||'<div style="padding:20mm;color:#888;text-align:center">اختر نوعًا واحدًا على الأقل من الأسئلة</div>'}</div></div>
    ${S.sign?`<div class="foot-sheet"><span>الدرجة الكلية: ........ من ........</span><span>المصحح: ....................</span><span>المراجع: ....................</span></div>`:''}
