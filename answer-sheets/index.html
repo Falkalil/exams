@@ -152,12 +152,12 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
 .mark{position:absolute;width:4.5mm;height:4.5mm;background:#000}
 .mark.tl{top:3.5mm;left:3.5mm}.mark.tr{top:3.5mm;right:3.5mm}.mark.bl{bottom:3.5mm;left:3.5mm}.mark.br{bottom:3.5mm;right:3.5mm}
 .no-marks .mark{display:none}
-.hd{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:3mm;padding-bottom:2.2mm;border-bottom:.5mm solid #000}
+.hd{display:grid;grid-template-columns:1fr 1fr 1.05fr;align-items:center;gap:3mm;padding-bottom:2.2mm;border-bottom:.5mm solid #000}
 .hd .gov{font-size:3mm;line-height:1.6;font-weight:700}
 .hd .mid{text-align:center}
 .hd .mid img{max-height:14mm;max-width:42mm;display:block;margin:0 auto 1.2mm}
 .hd .mid .ttl{font-size:3.6mm;font-weight:800;white-space:normal;line-height:1.4}
-.hd .bcs{justify-self:end;display:flex;flex-direction:column;align-items:center;gap:4.5mm}
+.hd .bcs{justify-self:end;display:flex;flex-direction:column;align-items:center;gap:4mm}
 .hd .bc.sub .lb{font-family:Tajawal,Arial,sans-serif;letter-spacing:0;font-size:2.5mm;margin:0 0 .6mm}
 .hd .bc{direction:ltr;text-align:center;background:#fff}
 .hd .bc img{display:block;image-rendering:pixelated}
@@ -475,7 +475,7 @@ function barsImg(bits, mod, H, cls){
     for(let i=0;i<bits.length;i++) if(bits[i]==='1') x.fillRect((i+q)*u,0,u,c.height);
     src=c.toDataURL('image/png'); IMGC.set(key,src);
   }
-  return `<img class="bar" src="${src}" style="width:${(W*mod).toFixed(2)}mm;height:${H}mm" alt="">`;
+  return `<img class="bar" src="${src}" data-bits="${bits}" data-q="${q}" style="width:${(W*mod).toFixed(2)}mm;height:${H}mm" alt="">`;
 }
 function barcode(txt){
   const d=String(txt).replace(/\D/g,''); if(!d) return '';
@@ -483,12 +483,12 @@ function barcode(txt){
   for(let i=0;i<even.length;i+=2) v.push(+even.slice(i,i+2));
   if(d.length%2){v.push(100);v.push(d.charCodeAt(d.length-1)-32);}
   let sum=v[0]; for(let i=1;i<v.length;i++) sum+=v[i]*i; v.push(sum%103);
-  return barsImg(v.map(x=>C128[x]).join('')+'1100011101011',.36,10);
+  return barsImg(v.map(x=>C128[x]).join('')+'1100011101011',.423,14);
 }
 const C39={'0':'101001101101','1':'110100101011','2':'101100101011','3':'110110010101','4':'101001101011','5':'110100110101','6':'101100110101','7':'101001011011','8':'110100101101','9':'101100101101','*':'100101101101'};
 function barcode39(txt){
   const d=String(txt).replace(/\D/g,''); if(!d) return '';
-  return barsImg(('*'+d+'*').split('').map(c=>C39[c]).join('0'),.3,8);
+  return barsImg(('*'+d+'*').split('').map(c=>C39[c]).join('0'),.38,9);
 }
 
 const P=5.0, R=1.55, NUMW=6, HDR=4.2;   // مم
@@ -564,7 +564,7 @@ function sheetHTML(st){
    <div class="hd">
     <div class="gov">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(S.admin)}<br>${esc(S.school)}</div>
     <div class="mid">${S.logo?`<img src="${S.logo}" alt="">`:''}<div class="ttl">${esc(S.title)}</div></div>
-    <div class="bcs">${S.barcode&&st&&st.id?`<div class="bc">${barcode(st.id)}<div>${esc(st.id)}</div></div>`:''}${S.showCode!==false&&S.code&&barcode39(S.code)?`<div class="bc sub"><div class="lb">رمز المادة</div>${barcode39(S.code)}<div>*${esc(String(S.code).replace(/\D/g,''))}*</div></div>`:''}</div>
+    <div class="bcs">${S.barcode&&st&&st.id?`<div class="bc id">${barcode(st.id)}</div>`:''}${S.showCode!==false&&S.code&&barcode39(S.code)?`<div class="bc sub"><div class="lb">رمز المادة</div>${barcode39(S.code)}<div>*${esc(String(S.code).replace(/\D/g,''))}*</div></div>`:''}</div>
    </div>
    <div class="info">
     ${cell('اسم الطالب',nm,'nm',nfs)}${cell('السجل المدني',st?st.id:'','ltr')}${cell('المادة',S.subject)}${cell('رقم الجلوس',st?st.seat:'')}
@@ -636,7 +636,7 @@ async function buildPdf(list,onStep){
       host.innerHTML=sheetHTML(list[i]); const sh=host.firstElementChild; applyK(sh,K,true);
       // الصور (الدوائر والباركود) تُضاف للملف مباشرة وتُخزَّن مرة واحدة، والنصوص فقط تُصوَّر
       const base=sh.getBoundingClientRect(), mm=210/base.width, imgs=[...sh.querySelectorAll('img.gimg,img.bar')];
-      const place=imgs.map(im=>{const r=im.getBoundingClientRect();return {src:im.getAttribute('src'),x:(r.left-base.left)*mm,y:(r.top-base.top)*mm,w:r.width*mm,h:r.height*mm};});
+      const place=imgs.map(im=>{const r=im.getBoundingClientRect();return {bits:im.dataset.bits,q:+im.dataset.q||0,src:im.getAttribute('src'),x:(r.left-base.left)*mm,y:(r.top-base.top)*mm,w:r.width*mm,h:r.height*mm};});
       imgs.forEach(im=>im.style.visibility='hidden');
       const cv=await html2canvas(sh,{scale:2,backgroundColor:'#fff',logging:false});
       // أبيض وأسود نقي: لا رمادي ولا تشويش عند المسح الضوئي
@@ -645,7 +645,13 @@ async function buildPdf(list,onStep){
       cx2.putImageData(id,0,0);
       if(i) pdf.addPage();
       pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');
-      place.forEach(p=>{let a=ALIAS.get(p.src); if(!a){a='i'+ALIAS.size;ALIAS.set(p.src,a);} pdf.addImage(p.src,'PNG',p.x,p.y,p.w,p.h,a,'FAST');});
+      place.forEach(p=>{
+        if(p.bits){ // الباركود يُرسم خطوطًا متجهة حادة الحواف، لا صورة
+          const W=p.bits.length+p.q*2, m=p.w/W; pdf.setFillColor(255,255,255); pdf.rect(p.x,p.y,p.w,p.h,'F'); pdf.setFillColor(0,0,0);
+          for(let i=0;i<p.bits.length;){let j=i;while(j<p.bits.length&&p.bits[j]===p.bits[i])j++; if(p.bits[i]==='1') pdf.rect(p.x+(i+p.q)*m,p.y,(j-i)*m,p.h,'F'); i=j;}
+          return;
+        }
+        let a=ALIAS.get(p.src); if(!a){a='i'+ALIAS.size;ALIAS.set(p.src,a);} pdf.addImage(p.src,'PNG',p.x,p.y,p.w,p.h,a,'FAST');});
       onStep&&onStep();
       await new Promise(r=>setTimeout(r,0));
     }
