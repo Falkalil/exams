@@ -198,6 +198,7 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
   .sheet{page-break-after:always;break-after:page}
   .sheet:last-child{page-break-after:auto;break-after:auto}
 }
+.bubbox{margin-top:12px;padding:12px;border:1px dashed #c9d3dc;border-radius:12px}.bubbox .seg{margin-bottom:8px}.rng{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:.9rem}.rng span{flex:0 0 42%}.rng input{flex:1;accent-color:#0da9a6}.rng b{flex:0 0 62px;text-align:left;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -259,6 +260,14 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
     <label>لغة الورقة</label>
     <div class="seg" id="langSeg" style="max-width:520px"><button data-l="ar" class="on">عربي (أ ب ج د)</button><button data-l="en">English (A B C D)</button></div>
     <div id="secList" style="margin-top:10px"></div>
+    <div class="bubbox">
+      <label>حجم دوائر التظليل والمسافة بينها</label>
+      <div class="seg" id="bubSeg"><button data-p="s">صغير</button><button data-p="m">متوسط</button><button data-p="l">كبير</button><button data-p="xl">كبير جدًا</button></div>
+      <div class="rng"><span>قطر الدائرة</span><input type="range" id="b_d" min="2.4" max="5" step="0.1"><b id="b_dv"></b></div>
+      <div class="rng"><span>المسافة بين الدوائر أفقيًا</span><input type="range" id="b_g" min="0.8" max="6" step="0.1"><b id="b_gv"></b></div>
+      <div class="rng"><span>المسافة بين الفقرات رأسيًا</span><input type="range" id="b_v" min="0.8" max="6" step="0.1"><b id="b_vv"></b></div>
+      <div class="hint" id="bubInfo"></div>
+    </div>
     <div class="opts"><div class="chk"><input type="checkbox" id="f_marks" checked><label for="f_marks" style="margin:0">علامات زوايا سوداء (لأجهزة التصحيح الآلي)</label></div>
     <div class="chk"><input type="checkbox" id="f_barcode" checked><label for="f_barcode" style="margin:0">باركود رقم الهوية</label></div>
     <div class="chk"><input type="checkbox" id="f_sign" checked><label for="f_sign" style="margin:0">خانة الدرجة وتوقيع المصحح أسفل الورقة</label></div></div>
@@ -358,6 +367,16 @@ $('f_code').addEventListener('input',()=>setTimeout(syncSubj));
 $('f_stage').addEventListener('change',()=>{S.stage=$('f_stage').value; if(S.stage!=='ابتدائي'){const o=[...$('f_subjSel').options].find(x=>x.value===S.subject&&x.dataset.c); if(o){S.subject='';S.code='';$('f_subject').value='';$('f_code').value='';}} else {const o=[...$('f_subjSel').options].find(x=>x.value===S.subject&&x.dataset.c); if(o){S.code=o.dataset.c;$('f_code').value=S.code;}} save(); syncSubj(); if(students.length) buildChips(); refresh();});
 $('f_showCode').checked=S.showCode!==false;
 $('f_showCode').onchange=()=>{S.showCode=$('f_showCode').checked;save();syncSubj();refresh();};
+const BUBP={s:{d:2.8,g:1.6,v:1.6},m:{d:3.1,g:1.9,v:1.9},l:{d:3.8,g:2.6,v:2.4},xl:{d:4.4,g:3.4,v:3}};
+S.bub=Object.assign({d:3.1,g:1.9,v:1.9},S.bub||{});
+function bubUI(){['d','g','v'].forEach(k=>{$('b_'+k).value=S.bub[k];$('b_'+k+'v').textContent=(+S.bub[k]).toFixed(1)+' مم';});
+  const pk=Object.keys(BUBP).find(k=>['d','g','v'].every(x=>Math.abs(BUBP[k][x]-S.bub[x])<.05));
+  $('bubSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.p===pk));}
+$('bubSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.bub={...BUBP[b.dataset.p]};save();bubUI();refresh();};
+['d','g','v'].forEach(k=>{$('b_'+k).oninput=e=>{S.bub[k]=+e.target.value;$('b_'+k+'v').textContent=(+e.target.value).toFixed(1)+' مم';};$('b_'+k).onchange=()=>{save();bubUI();refresh();};});
+function bubInfo(){const el=$('bubInfo');if(!el)return;const k=Math.min(1,K||1),d=(R*2*k).toFixed(1),c=(P*k).toFixed(1),gp=((P-R*2)*k).toFixed(1),v=((PY-R*2)*k).toFixed(1);
+  el.innerHTML=`عند الطباعة: قطر الدائرة <b>${d} مم</b>، والفراغ بين دائرتين <b>${gp} مم</b> أفقيًا و<b>${v} مم</b> رأسيًا.`+(K<.995?` <span style="color:#c8262e">الأسئلة أكبر من الورقة فصُغّرت إلى ${Math.round(K*100)}%؛ قلّل الحجم أو عدد الفقرات ليُطبع بالمقاس المطلوب.</span>`:'');}
+bubUI();
 [['f_marks','marks'],['f_barcode','barcode'],['f_sign','sign']].forEach(([id,k])=>{const el=$(id);el.checked=S[k];el.onchange=()=>{S[k]=el.checked;save();refresh();};});
 if(S.logo){$('logoPrev').src=S.logo;$('logoPrev').hidden=false;}
 $('f_logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;$('logoPrev').src=S.logo;$('logoPrev').hidden=false;save();refresh();};r.readAsDataURL(f);};
@@ -502,7 +521,8 @@ function barcode39(txt,mod,H){
   return barsImg(c39bits(d),mod||.3,H||9);
 }
 
-const P=5.0, R=1.55, NUMW=6, HDR=4.2;   // مم
+let P=5.0, R=1.55, VG=1.9; const NUMW=6, HDR=4.2;   // مم
+function applyBub(){const b=S.bub||{};const d=Math.min(5,Math.max(2.4,+b.d||3.1)),g=Math.min(6,Math.max(.8,+b.g||1.9));R=d/2;P=+(d+g).toFixed(2);VG=Math.min(6,Math.max(.8,+b.v||g));}
 let PY=5.0;   // المسافة الرأسية بين الفقرات، تتسع لتملأ الورقة
 const FONT='Arial, Tahoma, "Segoe UI", sans-serif';
 function centerText(x,t,cx,cy,px,weight,color){
@@ -514,7 +534,7 @@ function centerText(x,t,cx,cy,px,weight,color){
 }
 function gridSVG(rows, cols, opts){
   const rtl=S.lang!=='en', hasNum=rows.some(r=>r!=null), head=opts&&opts.head;
-  const key='g|'+PY+'|'+rtl+'|'+rows.join(',')+'|'+cols.join(',')+'|'+(head?1:0);
+  const key='g|'+P+'|'+R+'|'+PY+'|'+rtl+'|'+rows.join(',')+'|'+cols.join(',')+'|'+(head?1:0);
   const nc=cols.length, w=(hasNum?NUMW:0)+nc*P, h=(head?HDR:0)+rows.length*PY;
   let src=IMGC.get(key);
   if(!src){
@@ -529,7 +549,7 @@ function gridSVG(rows, cols, opts){
       if(n!=null) centerText(x,String(n),numX,y,2.9*k,700);
       cols.forEach((t,i)=>{
         x.beginPath(); x.arc(cx(i),y,R*k,0,Math.PI*2); x.fillStyle='#fff'; x.fill(); x.lineWidth=.2*k; x.strokeStyle='#a8a8a8'; x.stroke();
-        const ar=/[\u0600-\u06FF]/.test(t), fs=ar?1.55:t.length>2?1.4:t.length>1?1.7:2.0;
+        const ar=/[\u0600-\u06FF]/.test(t), fs=(ar?1.55:t.length>2?1.4:t.length>1?1.7:2.0)*Math.min(1.5,Math.max(.8,R/1.55));
         centerText(x,t,cx(i),y,fs*k,400,'#8c8c8c');
       });
     });
@@ -608,13 +628,13 @@ function refresh(){
   const st=list[pvI]||null;
   const box=$('pvScale');
   const render=()=>{box.innerHTML=sheetHTML(st); return computeFit(box);};
-  PY=P; K=render();
+  applyBub();const PY0=+(R*2+VG).toFixed(2);PY=PY0; K=render();
   if(K>=1){ // وزّع الفقرات على الورقة بتوسيع المسافات بينها
-    let ok=P;
-    for(let py=P+.25;py<=6.26;py+=.25){PY=+py.toFixed(2); if(render()<1) break; ok=PY;}
+    let ok=PY0;
+    for(let py=PY0+.25;py<=Math.max(6.26,PY0+1.5);py+=.25){PY=+py.toFixed(2); if(render()<1) break; ok=PY;}
     PY=ok; K=render();
   }
-  applyK(box.querySelector('.sheet'),K,true);
+  applyK(box.querySelector('.sheet'),K,true);bubInfo();
   $('pvIdx').textContent=list.length?`${pvI+1} / ${list.length}`:'نموذج فارغ';
   const w=$('pv').clientWidth-20, pw=box.querySelector('.sheet').offsetWidth;
   const sh=box.querySelector('.sheet'), ph=sh.offsetHeight, sc=Math.min(1,w/pw);
