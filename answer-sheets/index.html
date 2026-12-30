@@ -92,6 +92,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-visibl
 .sec-head .mv{border:0;background:#eef3f5;border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--navy)}
 .sec-head input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
 .sec-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.sec-body .full{grid-column:1/-1}
 .sec-body label{margin:0 0 2px;font-size:12.5px}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px}
 .chk input{width:18px;height:18px;accent-color:var(--green)}
@@ -259,6 +260,7 @@ footer.site small{display:block;margin-top:10px;opacity:.7;font-size:12.5px}
     <h2><span class="n"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="5" cy="18" r="1.8"/><path d="M10 6h10M10 12h10M10 18h10"/></svg></span><span>أسئلة الاختبار<small>الخطوة الثالثة</small></span></h2>
     <label>لغة الورقة</label>
     <div class="seg" id="langSeg" style="max-width:520px"><button data-l="ar" class="on">عربي (أ ب ج د)</button><button data-l="en">English (A B C D)</button></div>
+    <div class="fgrid" style="margin-top:6px"><div><label for="f_qnum">ترقيم الأسئلة في الورقة</label><select id="f_qnum"><option value="words">السؤال الأول، الثاني…</option><option value="both">السؤال الأول - أ، الثاني - ب…</option><option value="letters">السؤال أ، ب، ج…</option><option value="nums">السؤال 1، 2، 3…</option></select></div></div>
     <div id="secList" style="margin-top:10px"></div>
     <div class="bubbox">
       <label>حجم دوائر التظليل والمسافة بينها</label>
@@ -317,6 +319,12 @@ const DEF_SECTIONS=[
 const SEC_NAME={mcq:'الاختيار من متعدد',tf:'الصواب والخطأ',match:'المزاوجة',comp:'الإكمال (يصححه المعلم)',essay:'المقالي (خاص بالمعلم)',prac:'العملي (خاص بالمعلم)'};
 const SEC_EN={mcq:'Multiple Choice',tf:'True / False',match:'Matching',comp:'Completion',essay:'Essay (teacher only)',prac:'Practical (teacher only)'};
 const SEC_IC={mcq:'ABC',tf:'✓✗',match:'⇄',comp:'1/0',essay:'✎',prac:'⚙'};
+const ABJ=['أ','ب','ج','د','هـ','و','ز','ح','ط','ي','ك','ل','م','ن','س','ع','ف','ص','ق','ر','ش','ت','ث','خ','ذ','ض','ظ','غ'];
+const EN_ORD=['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+function qLabel(i){const en=S.lang==='en', m=S.qnum||'words', L=en?String.fromCharCode(65+i):ABJ[i];
+  if(en) return m==='nums'?`Q${i+1}`:m==='letters'?`Q ${L}`:m==='both'?`Question ${EN_ORD[i]} - ${L}`:`Question ${EN_ORD[i]}`;
+  return m==='nums'?`السؤال ${i+1}`:m==='letters'?`السؤال ${L}`:m==='both'?`السؤال ${ORD[i]||i+1} - ${L}`:`السؤال ${ORD[i]||i+1}`;}
+function itemLab(s,q){if(s.lbl!=='let')return q; const A=S.lang==='en'?null:ABJ; if(A) return A[q-1]||q; return q<=26?String.fromCharCode(64+q):q;}
 const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
 const GRADES=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','الأول','الثاني','الثالث','الأول','الثاني','الثالث'];
 const AR_L=['أ','ب','ج','د','هـ','و','ز','ح','ط','ي'], EN_L=['A','B','C','D','E','F','G','H','I','J'];
@@ -377,6 +385,7 @@ $('bubSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.bub={.
 function bubInfo(){const el=$('bubInfo');if(!el)return;const k=Math.min(1,K||1),d=(R*2*k).toFixed(1),c=(P*k).toFixed(1),gp=((P-R*2)*k).toFixed(1),v=((PY-R*2)*k).toFixed(1);
   el.innerHTML=`عند الطباعة: قطر الدائرة <b>${d} مم</b>، والفراغ بين دائرتين <b>${gp} مم</b> أفقيًا و<b>${v} مم</b> رأسيًا.`+(K<.995?` <span style="color:#c8262e">الأسئلة أكبر من الورقة فصُغّرت إلى ${Math.round(K*100)}%؛ قلّل الحجم أو عدد الفقرات ليُطبع بالمقاس المطلوب.</span>`:'');}
 bubUI();
+$('f_qnum').value=S.qnum||'words';$('f_qnum').onchange=()=>{S.qnum=$('f_qnum').value;save();refresh();};
 [['f_marks','marks'],['f_barcode','barcode'],['f_sign','sign']].forEach(([id,k])=>{const el=$(id);el.checked=S[k];el.onchange=()=>{S[k]=el.checked;save();refresh();};});
 if(S.logo){$('logoPrev').src=S.logo;$('logoPrev').hidden=false;}
 $('f_logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.logo=r.result;$('logoPrev').src=S.logo;$('logoPrev').hidden=false;save();refresh();};r.readAsDataURL(f);};
@@ -392,10 +401,11 @@ function renderSecList(){
     body+=`<div><label>عدد الفقرات</label><input type="number" min="1" max="${lim}" data-k="n" value="${s.n}"></div>`;
     if(s.t==='mcq') body+=`<div><label>عدد البدائل</label><select data-k="opt">${[2,3,4,5].map(v=>`<option ${v==s.opt?'selected':''}>${v}</option>`).join('')}</select></div>`;
     if(s.t==='match') body+=`<div><label>عدد الخيارات</label><input type="number" min="2" max="10" data-k="opt" value="${s.opt}"></div>`;
+    body+=`<div><label>ترقيم الفقرات</label><select data-k="lbl" data-s="1"><option value="num" ${s.lbl!=='let'?'selected':''}>1، 2، 3</option><option value="let" ${s.lbl==='let'?'selected':''}>أ، ب، ج</option></select></div>`;
     if(s.t==='essay'||s.t==='prac') body+=`<div><label>الدرجة القصوى</label><input type="number" min="1" max="15" data-k="max" value="${s.max}"></div><div><label style="margin-top:4px">&nbsp;</label><span class="chk" style="margin:0"><input type="checkbox" data-k="q" ${s.q?'checked':''}>أرباع الدرجة</span></div>`;
-    d.innerHTML=`<div class="sec-head"><input type="checkbox" data-k="on" ${s.on?'checked':''} aria-label="تفعيل"><span class="tic">${SEC_IC[s.t]}</span><b>${SEC_NAME[s.t]}</b><button class="mv" data-m="-1" title="أعلى">▲</button><button class="mv" data-m="1" title="أسفل">▼</button><button class="mv del" title="حذف السؤال" aria-label="حذف السؤال">✕</button></div><div class="sec-body">${body}</div>`;
+    d.innerHTML=`<div class="sec-head"><input type="checkbox" data-k="on" ${s.on?'checked':''} aria-label="تفعيل"><span class="tic">${SEC_IC[s.t]}</span><b>${SEC_NAME[s.t]}</b><button class="mv" data-m="-1" title="أعلى">▲</button><button class="mv" data-m="1" title="أسفل">▼</button><button class="mv del" title="حذف السؤال" aria-label="حذف السؤال">✕</button></div><div class="sec-body">${body}<div class="full"><label>عنوان السؤال (اختياري)</label><input type="text" data-k="title" data-s="1" maxlength="80" placeholder="${esc(SEC_NAME[s.t].replace(/ \(.*\)/,''))}" value="${esc(s.title||'')}"></div></div>`;
     d.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{
-      const k=el.dataset.k; let v=el.type==='checkbox'?el.checked:+el.value;
+      const k=el.dataset.k; let v=el.type==='checkbox'?el.checked:el.dataset.s?el.value:+el.value;
       if(k==='n'||k==='opt'||k==='max'){const mx=+el.max||99,mn=+el.min||1; if(!v) return; v=Math.max(mn,Math.min(mx,v));}
       s[k]=v; if(k==='on') d.classList.toggle('off',!v); save(); refresh();
     }));
@@ -562,19 +572,20 @@ const TEACHER={comp:1,essay:1,prac:1};
 function secParts(s){
   const en=S.lang==='en', L=en?EN_L:AR_L;
   let blocks=[], cols, head;
-  if(s.t==='mcq'){cols=L.slice(0,s.opt); blocks=chunks(s.n,s.n<=15?15:s.n<=40?Math.ceil(s.n/2):20).map(r=>gridSVG(r,cols,{head:cols}));}
-  else if(s.t==='tf'){cols=en?['T','F']:['ص','خ']; head=en?['T','F']:['ص','خ']; blocks=chunks(s.n,10).map(r=>gridSVG(r,cols,{head}));}
-  else if(s.t==='match'){cols=L.slice(0,s.opt); blocks=[gridSVG(chunks(s.n,99)[0],cols,{head:cols})];}
-  else if(s.t==='comp'){cols=['1','0']; blocks=chunks(s.n,5).map(r=>gridSVG(r,cols));}
+  if(s.t==='mcq'){cols=L.slice(0,s.opt); blocks=chunks(s.n,s.n<=15?15:s.n<=40?Math.ceil(s.n/2):20).map(r=>gridSVG(r.map(q=>itemLab(s,q)),cols,{head:cols}));}
+  else if(s.t==='tf'){cols=en?['T','F']:['ص','خ']; head=en?['T','F']:['ص','خ']; blocks=chunks(s.n,10).map(r=>gridSVG(r.map(q=>itemLab(s,q)),cols,{head}));}
+  else if(s.t==='match'){cols=L.slice(0,s.opt); blocks=[gridSVG(chunks(s.n,99)[0].map(q=>itemLab(s,q)),cols,{head:cols})];}
+  else if(s.t==='comp'){cols=['1','0']; blocks=chunks(s.n,5).map(r=>gridSVG(r.map(q=>itemLab(s,q)),cols));}
   else {cols=['0'].concat(s.q?['.25','.5','.75']:[]); for(let v=1;v<=s.max;v++) cols.push(String(v));
-        const rows=[];for(let q=1;q<=s.n;q++)rows.push(s.n>1?q:null); blocks=[gridSVG(rows,cols)];}
+        const rows=[];for(let q=1;q<=s.n;q++)rows.push(s.n>1?itemLab(s,q):null); blocks=[gridSVG(rows,cols)];}
   const colW=(cols.length*P+NUMW), width=Math.max(TEACHER[s.t]?60:48,blocks.length*colW+(blocks.length-1)*2+5);
   return {blocks,width,teacher:!!TEACHER[s.t]};
 }
 function secHTML(s,idx,part){
   const en=S.lang==='en', name=en?SEC_EN[s.t]:SEC_NAME[s.t];
-  const main=name.replace(/ \(.*\)/,''), sub=(name.match(/\((.*)\)/)||[])[1];
-  const ttl=en?`Q${idx+1}: ${main}`:`السؤال ${ORD[idx]||idx+1}: ${main}`;
+  const custom=(s.title||'').trim();
+  const main=custom||name.replace(/ \(.*\)/,''), sub=custom?'':(name.match(/\((.*)\)/)||[])[1];
+  const ttl=`${qLabel(idx)}: ${esc(main)}`;
   const cnt=en?`${s.n} item${s.n>1?'s':''}`:`${s.n} ${s.n>2&&s.n<11?'فقرات':'فقرة'}`;
   return `<div class="sec${part.teacher?' tch':''}" style="flex:${part.width} 1 ${part.width}mm${en?';direction:ltr':''}"><div class="st"><span>${ttl}${sub?` <small>(${sub})</small>`:''}</span><small>${cnt}</small></div><div class="bd"><div class="grp">${part.blocks.join('')}</div></div></div>`;
 }
