@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>راصد – تقارير الاختبارات المركزية</title><meta name="theme-color" content="#15445a"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Tajawal;font-weight:400;src:url(fonts/arabic-400.woff2);unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FEFF}
+@font-face{font-family:Tajawal;font-weight:500;src:url(fonts/arabic-500.woff2);unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FEFF}
+@font-face{font-family:Tajawal;font-weight:700;src:url(fonts/arabic-700.woff2);unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FEFF}
+@font-face{font-family:Tajawal;font-weight:800;src:url(fonts/arabic-800.woff2);unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FEFF}
+@font-face{font-family:Tajawal;font-weight:400;src:url(fonts/latin-400.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:Tajawal;font-weight:500;src:url(fonts/latin-500.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:Tajawal;font-weight:700;src:url(fonts/latin-700.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:Tajawal;font-weight:800;src:url(fonts/latin-800.woff2);unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+:root{--navy:#15445a;--teal:#0a7f7d;--green:#067a4c;--gold:#c1b489;--ink:#1b2f38;--mut:#566a73;--line:#d5dfe3;--bg:#f4f7f8;--red:#b3261e;--amber:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 Tajawal,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}[hidden]{display:none!important}
+header{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold)}.in{max-width:1080px;margin:auto;padding:0 20px}
+header .in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}header img{width:44px;height:44px;border-radius:10px;border:1px solid #ffffff40}
+h1{font-size:24px;font-weight:800;margin:0;line-height:1.2}header p{margin:0;font-size:14px;color:#d6e4ea}
+nav{display:flex;gap:4px;margin-inline-start:auto}nav button{background:none;border:0;color:#d6e4ea;padding:9px 16px;border-radius:8px;cursor:pointer;min-height:44px}nav button[aria-current=page]{background:#fff;color:var(--navy);font-weight:700}
+main.in{padding-block:24px 40px}section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+h2{font-size:19px;font-weight:800;color:var(--navy);margin:0 0 12px}h3{font-size:16px;font-weight:700;margin:16px 0 6px;color:var(--navy)}p{margin:0 0 10px}.mut{color:var(--mut);font-size:15px}
+.btn{border:1px solid #9fb3bb;background:#fff;border-radius:8px;padding:9px 18px;min-height:44px;cursor:pointer;font-weight:700;color:var(--navy)}.btn:hover{background:#eef4f6}.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}.btn.p:hover{background:#076664}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.s{min-height:36px;padding:4px 12px;font-size:14px}.btn.d{color:var(--red)}
+:focus-visible{outline:3px solid #3d7eb9;outline-offset:2px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.days>div{border-top:3px solid var(--gold);padding-top:8px}.days b{display:block;font-size:15px;margin-bottom:6px}
+.ex{display:block;width:100%;text-align:start;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer;line-height:1.4}.ex small{display:block;color:var(--mut)}.ex:hover{border-color:var(--teal)}.ex[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}.ex[aria-pressed=true] small{color:#d6e4ea}.ex.ok small{color:var(--green);font-weight:700}.ex.ok[aria-pressed=true] small{color:#a9ecd0}
+label.f{display:block;font-size:15px;font-weight:700}label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;font-weight:500;font-family:inherit;font-size:16px}input[type=text],select,textarea{border:1px solid #9fb3bb;border-radius:8px;padding:8px 10px;min-height:44px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+#drop{border:2px dashed #8fb0bb;border-radius:12px;padding:28px 16px;text-align:center;background:#f8fbfb;cursor:pointer}#drop.on{background:#e2f3f2;border-color:var(--teal)}#drop b{display:block;font-size:18px;color:var(--navy)}
+.msg{border-radius:8px;padding:10px 14px;margin:10px 0;border:1px solid}.msg.e{background:#fdeceb;border-color:#eab4b0;color:#7d1710}.msg.w{background:#fff6e0;border-color:#e6cf94;color:#5f3f00}.msg.g{background:#e6f5ee;border-color:#a6d8c0;color:#064d31}.msg ul{margin:4px 0 0;padding-inline-start:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0;gap:1px;background:var(--line)}.stats div{background:#fff;padding:10px 12px}.stats b{display:block;font-size:22px;color:var(--navy);line-height:1.2}.stats span{font-size:14px;color:var(--mut)}
+.tw{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:start}thead th{position:sticky;top:0;background:#eaf1f3;color:var(--navy);z-index:1}td input[type=text]{width:84px;min-height:36px;padding:3px 8px}tr.bad td{background:#fdeceb}tr.out td{color:#7b8b92;background:#f4f6f7}tr.out .nm{text-decoration:line-through}
+.cp td:first-child{color:var(--mut)}.cp td:nth-child(2){font-weight:700}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--mut)}footer .in{display:flex;gap:12px;align-items:center;justify-content:center}footer a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff}footer svg{width:22px;height:22px;fill:currentColor}
+dialog{border:0;border-radius:14px;padding:24px;max-width:460px;width:calc(100% - 32px)}dialog::backdrop{background:#0b2530aa}
+@media(max-width:760px){.days{grid-template-columns:1fr 1fr}nav{margin:0;width:100%}nav button{flex:1;padding:8px 4px}}
+</style></head><body>
+<header><div class="in"><img src="icon-192.png" alt=""><div><h1>راصد</h1><p id="sub">تقارير الاختبارات المركزية</p></div>
+<nav><button data-v="day" aria-current="page">التقرير اليومي</button><button data-v="all">الملف التجميعي</button><button data-v="set">الإعدادات</button></nav>
+<button class="btn s" id="inst" hidden>تثبيت على سطح المكتب</button></div></header>
+<main class="in">
+<div id="day">
+<section id="need" hidden><h2>ابدأ بملف الإعداد</h2><p>فيه بيانات المدرسة وقالبا رصد والتجميعي. يُحفظ في هذا الجهاز فقط ولا يُرفع إلى الإنترنت.</p><button class="btn p" data-pick="cfg">اختيار ملف الإعداد</button></section>
+<section><h2>١. الاختبار</h2><div class="days" id="days"></div>
+<div class="row"><label>اختبار آخر: <select id="sub2"></select></label><select id="gr2" aria-label="الصف"></select><button class="btn s" id="other">اختيار</button></div></section>
+<section id="s2" hidden><h2>٢. ملفات الدرجات: <span id="exn"></span></h2><div id="drop" role="button" tabindex="0"><b>اسحب ملفات الإكسل هنا أو اضغط للاختيار</b><span class="mut">يمكنك اختيار ملفات كل فصول الصف معًا</span></div><div id="maps"></div><div id="iss"></div><div id="tbl"></div></section>
+<section id="s3" hidden><h2>٣. التقرير والرفع</h2><div class="stats" id="stats"></div>
+<div class="row"><button class="btn p" id="go">حمّل PDF وافتح رابط الرفع</button><button class="btn" id="pdf">PDF فقط</button><button class="btn" id="xl">ملف رصد Excel</button></div>
+<div id="after" hidden><div class="msg g"><b>نزل ملف PDF:</b> <span id="fn"></span><br>في النموذج: أكمل الحقول، ثم «إضافة ملف» واختر هذا الملف، ثم «إرسال».</div>
+<h3>بيانات النموذج بترتيبه</h3><p class="mut" id="preS"></p><div class="tw" style="max-height:none"><table class="cp"><tbody id="cp"></tbody></table></div>
+<p style="margin-top:12px"><label><input type="checkbox" id="sent"> أرسلت هذا التقرير</label></p></div></section>
+</div>
+<div id="all" hidden><section><h2>الملف التجميعي</h2><p class="mut">تُضاف درجات كل اختبار هنا تلقائيًا بعد تجهيز تقريره. حمّل الملف بعد آخر اختبار.</p><div class="tw"><table id="mx"></table></div><div id="allm"></div><div class="row" style="margin-top:12px"><button class="btn p" id="taj">تحميل الملف التجميعي</button><button class="btn" id="bk">نسخة احتياطية</button><button class="btn" data-pick="bk">استعادة نسخة</button></div></section></div>
+<div id="set" hidden><section><h2>الإعدادات</h2><p class="mut">كل البيانات محفوظة في هذا المتصفح على هذا الجهاز.</p><div class="row"><button class="btn" data-pick="cfg">اختيار ملف الإعداد</button><button class="btn" data-pick="rasd">قالب رصد <span id="t1"></span></button><button class="btn" data-pick="taj">قالب التجميعي <span id="t2"></span></button></div>
+<h3>بيانات المدرسة ومدخل البيانات</h3><div class="grid" id="fs"></div>
+<h3>طلاب لا يدخلون رصد</h3><label class="f">اسم في كل سطر، ثم فاصلة ورقم الصف<textarea id="exl" rows="8"></textarea></label>
+<p style="margin-top:12px"><button class="btn p" id="sv">حفظ الإعدادات</button></p></section>
+<section><h2>تعبئة النموذج تلقائيًا</h2><p>خطوة لمرة واحدة. افتح رابط الرفع في متصفح الكمبيوتر، واضغط Ctrl + S، واحفظ الصفحة، ثم اختر الملف المحفوظ هنا. بعدها يفتح النموذج وفيه بيانات المدرسة والأرقام، ويبقى أن تنسخ اسمك والجوال والبريد وترفق الملف.</p><div class="row"><button class="btn" id="opf">فتح رابط الرفع</button><button class="btn" data-pick="form">اختيار الصفحة المحفوظة</button><span id="fst"></span></div></section>
+<section><h2>مسح البيانات</h2><p>يمسح الدرجات والإعدادات من هذا الجهاز.</p><button class="btn d" id="wipe">مسح كل البيانات</button></section></div>
+</main>
+<footer><div class="in"><span>إعداد: أ. فهد الشيخي</span><a href="https://wa.me/966509230447" target="_blank" rel="noopener" aria-label="واتساب" style="background:#128c4a"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.9 5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.800 6.800 0 0 1-3.400-3c-.3-.4.300-.4.700-1.300.1-.2 0-.3 0-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.100-.7.300-1.500 1.500-.7 3.500.3 4.800 2 2.900 4.200 3.800 6 4.200 1 .2 2.700-.5 3-1.700.1-.6.1-.9 0-.9z"/></svg></a><a href="https://t.me/falkalil85" target="_blank" rel="noopener" aria-label="تيليجرام" style="background:#1f7fb5"><svg viewBox="0 0 24 24"><path d="M21.900 4.300 18.700 19.400c-.2 1.100-.9 1.300-1.800.8l-4.900-3.600-2.400 2.300c-.3.3-.5.5-1 .5l.4-5L18 6.200c.4-.3-.1-.5-.6-.2L6.200 13 1.400 11.500c-1-.3-1-1 .2-1.500L20.500 2.800c.9-.3 1.700.2 1.400 1.500z"/></svg></a></div></footer>
+<dialog id="dlg"><p id="dt" style="font-size:18px"></p><div class="row"><button class="btn p" id="dy">نعم</button><button class="btn" id="dn">إلغاء</button></div></dialog>
+<input type="file" id="pick" hidden>
+<script src="vendor.js"></script><script src="app.js"></script></body></html>
