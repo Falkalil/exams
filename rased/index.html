@@ -20,7 +20,7 @@ h1{font-size:24px;font-weight:800;margin:0;line-height:1.2}header p{margin:0;fon
 nav{display:flex;gap:4px;margin-inline-start:auto}nav button{background:none;border:0;color:#d6e4ea;padding:9px 16px;border-radius:8px;cursor:pointer;min-height:44px}nav button[aria-current=page]{background:#fff;color:var(--navy);font-weight:700}
 main.in{padding-block:24px 40px}section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
 h2{font-size:19px;font-weight:800;color:var(--navy);margin:0 0 12px}h3{font-size:16px;font-weight:700;margin:16px 0 6px;color:var(--navy)}p{margin:0 0 10px}.mut{color:var(--mut);font-size:15px}
-.btn{border:1px solid #9fb3bb;background:#fff;border-radius:8px;padding:9px 18px;min-height:44px;cursor:pointer;font-weight:700;color:var(--navy)}.btn:hover{background:#eef4f6}.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}.btn.p:hover{background:#076664}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.s{min-height:36px;padding:4px 12px;font-size:14px}.btn.d{color:var(--red)}
+.btn{border:1px solid #9fb3bb;background:#fff;border-radius:8px;padding:9px 18px;min-height:44px;cursor:pointer;font-weight:700;color:var(--navy)}a.btn{display:inline-flex;align-items:center;text-decoration:none}.btn:hover{background:#eef4f6}.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}.btn.p:hover{background:#076664}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.s{min-height:36px;padding:4px 12px;font-size:14px}.btn.d{color:var(--red)}
 :focus-visible{outline:3px solid #3d7eb9;outline-offset:2px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .days{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.days>div{border-top:3px solid var(--gold);padding-top:8px}.days b{display:block;font-size:15px;margin-bottom:6px}
 .ex{display:block;width:100%;text-align:start;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer;line-height:1.4}.ex small{display:block;color:var(--mut)}.ex:hover{border-color:var(--teal)}.ex[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}.ex[aria-pressed=true] small{color:#d6e4ea}.ex.ok small{color:var(--green);font-weight:700}.ex.ok[aria-pressed=true] small{color:#a9ecd0}
@@ -40,6 +40,7 @@ dialog{border:0;border-radius:14px;padding:24px;max-width:460px;width:calc(100% 
 <button class="btn s" id="inst" hidden>تثبيت على سطح المكتب</button></div></header>
 <main class="in">
 <div id="day">
+<section id="lk" class="row" style="justify-content:space-between"><div><h2 style="margin:0">رابط رفع التقرير اليومي</h2><span class="mut" id="lkt"></span></div><a class="btn p" id="lka" target="_blank" rel="noopener">فتح رابط الرفع</a></section>
 <section id="need" hidden><h2>ابدأ بملف الإعداد</h2><p>فيه بيانات المدرسة وقالبا رصد والتجميعي. يُحفظ في هذا الجهاز فقط ولا يُرفع إلى الإنترنت.</p><button class="btn p" data-pick="cfg">اختيار ملف الإعداد</button></section>
 <section><h2>١. الاختبار</h2><div class="days" id="days"></div>
 <div class="row"><label>اختبار آخر: <select id="sub2"></select></label><select id="gr2" aria-label="الصف"></select><button class="btn s" id="other">اختيار</button></div></section>
@@ -47,7 +48,7 @@ dialog{border:0;border-radius:14px;padding:24px;max-width:460px;width:calc(100% 
 <section id="s3" hidden><h2>٣. التقرير والرفع</h2><div class="stats" id="stats"></div>
 <div class="row"><button class="btn p" id="go">حمّل PDF وافتح رابط الرفع</button><button class="btn" id="pdf">PDF فقط</button><button class="btn" id="xl">ملف رصد Excel</button></div>
 <div id="after" hidden><div class="msg g"><b>نزل ملف PDF:</b> <span id="fn"></span><br>في النموذج: أكمل الحقول، ثم «إضافة ملف» واختر هذا الملف، ثم «إرسال».</div>
-<h3>بيانات النموذج بترتيبه</h3><p class="mut" id="preS"></p><div class="tw" style="max-height:none"><table class="cp"><tbody id="cp"></tbody></table></div>
+<p><a class="btn p" id="lkb" target="_blank" rel="noopener">فتح رابط الرفع</a></p><h3>بيانات النموذج بترتيبه</h3><p class="mut" id="preS"></p><div class="tw" style="max-height:none"><table class="cp"><tbody id="cp"></tbody></table></div>
 <p style="margin-top:12px"><label><input type="checkbox" id="sent"> أرسلت هذا التقرير</label></p></div></section>
 </div>
 <div id="all" hidden><section><h2>الملف التجميعي</h2><p class="mut">تُضاف درجات كل اختبار هنا تلقائيًا بعد تجهيز تقريره. حمّل الملف بعد آخر اختبار.</p><div class="tw"><table id="mx"></table></div><div id="allm"></div><div class="row" style="margin-top:12px"><button class="btn p" id="taj">تحميل الملف التجميعي</button><button class="btn" id="bk">نسخة احتياطية</button><button class="btn" data-pick="bk">استعادة نسخة</button></div></section></div>
